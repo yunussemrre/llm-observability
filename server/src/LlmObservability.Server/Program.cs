@@ -1,6 +1,12 @@
 using LlmObservability.Server;
+using LlmObservability.Server.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Connection string comes from user-secrets (dev) or the ConnectionStrings__Postgres env var (Docker).
+// It is never stored in appsettings or code.
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseAppDatabase(builder.Configuration.GetConnectionString(ServerConstants.ConnectionStringName)));
 
 var app = builder.Build();
 

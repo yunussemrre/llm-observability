@@ -37,6 +37,16 @@ cp deploy/.env.example deploy/.env                  # first time only
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --wait
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env down
 
+# Local tools (dotnet-ef, pinned in dotnet-tools.json)
+dotnet tool restore
+
+# Server connection string (dev): stored in user-secrets, never in appsettings/code
+dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5432;Database=llm_observability;Username=<user>;Password=<password>" --project server/src/LlmObservability.Server
+
+# EF Core migrations (files live in server/src/LlmObservability.Server/Data/Migrations)
+dotnet ef migrations add <Name> --project server/src/LlmObservability.Server --output-dir Data/Migrations
+dotnet ef database update --project server/src/LlmObservability.Server
+
 # Server (http://localhost:5080, GET /health)
 dotnet run --project server/src/LlmObservability.Server
 
@@ -57,3 +67,6 @@ dotnet run --project samples/LlmObservability.Samples.Console
 - `Directory.Build.props`: nullable, implicit usings, warnings as errors, latest analyzers, code style enforced in build.
 - The product name lives in `Directory.Build.props` (`ProductSlug`, `ProductDisplayName`) and in the runtime constants `LlmObservabilityConstants` (SDK) / `ServerConstants` (server). Use them, don't hard-code the name.
 - Test names: `Method_or_behavior_expected_result` (underscores allowed in tests).
+- Data access: EF Core directly via `AppDbContext` (no repository layer). Entities in `Domain/`, mappings in `Data/Configurations/` (one `IEntityTypeConfiguration` per entity). DB naming is snake_case. DbContext options come only from `UseAppDatabase(...)`.
+- After changing an entity, always add a migration. The test `Model_has_no_changes_missing_from_migrations` fails otherwise.
+- Server integration tests use the shared `PostgresFixture` (Testcontainers, one container per test run, one fresh database per test). Docker must be running.

@@ -1,0 +1,39 @@
+using LlmObservability.Server.Data;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using Testcontainers.PostgreSql;
+
+[assembly: AssemblyFixture(typeof(LlmObservability.Server.Tests.Infrastructure.PostgresFixture))]
+
+namespace LlmObservability.Server.Tests.Infrastructure;
+
+/// <summary>
+/// Starts ONE real PostgreSQL container for the whole test assembly (same image as deploy/docker-compose.yml).
+/// Each test gets its own empty database inside it, so tests stay isolated.
+/// </summary>
+public sealed class PostgresFixture : IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:18-alpine").Build();
+
+    public ValueTask InitializeAsync() => new(_container.StartAsync());
+
+    public ValueTask DisposeAsync() => _container.DisposeAsync();
+
+    /// <summary>Connection string to a new, uniquely named database (created on first migration).</summary>
+    public string CreateDatabaseConnectionString()
+    {
+        var builder = new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
+        {
+            Database = $"test_{Guid.NewGuid():N}",
+        };
+        return builder.ConnectionString;
+    }
+
+    /// <summary>Creates a DbContext configured exactly like the server (shared <c>UseAppDatabase</c>).</summary>
+    public static AppDbContext CreateContext(string connectionString)
+    {
+        var builder = new DbContextOptionsBuilder<AppDbContext>();
+        builder.UseAppDatabase(connectionString);
+        return new AppDbContext(builder.Options);
+    }
+}

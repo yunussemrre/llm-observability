@@ -59,5 +59,9 @@ dotnet_diagnostic.IDE0005.severity = warning
 # xUnit test method names use underscores for readability.
 dotnet_diagnostic.CA1707.severity = none
 
+[**/Migrations/*.cs]
+# EF Core generates these files; don't apply our style rules to them.
+generated_code = true
+
 [*.{csproj,props,targets,slnx,xml}]
 indent_size = 2

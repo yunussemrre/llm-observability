@@ -43,7 +43,7 @@ flowchart TD
 5. **Single tenant, many projects.** One install hosts many projects, each with its own API keys. The dashboard is protected by one admin account ([ADR 0005](decisions/0005-dashboard-auth-env-admin-cookie.md)).
 
 ## Data model (initial)
-`Project`, `ApiKey` (hash only), `Trace` (with denormalized totals), `Observation` (tree via `ParentObservationId`), `ModelPrice`. Details are in [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §4 and get finalized in roadmap item #1.
+`Project`, `ApiKey` (hash only), `Trace` (with denormalized totals), `Observation` (tree via `ParentObservationId`), `ModelPrice`. Entities: `server/src/LlmObservability.Server/Domain`. Mappings (column types, indexes, FKs): `Data/Configurations`. Tables and columns use snake_case. Out-of-order arrival of observations is handled with stub traces ([ADR 0008](decisions/0008-out-of-order-ingestion-stub-traces.md)).
 
 ## Decisions
 See [decisions/](decisions/).

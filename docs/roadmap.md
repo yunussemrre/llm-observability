@@ -8,7 +8,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: `dotnet build` has 0 warnings, `dotnet test` is green, Postgres is healthy via compose.
 
 ## H1: Server
-- [ ] **#1 `feat(server): EF Core data model and initial migration`**: Project, ApiKey, Trace, Observation, ModelPrice + indexes (`Trace(ProjectId, StartTime DESC)`, `Observation(TraceId)`, `Observation(ProjectId, Model, StartTime)`).
+- [x] **#1 `feat(server): EF Core data model and initial migration`**: Project, ApiKey, Trace, Observation, ModelPrice + indexes (`Trace(ProjectId, StartTime DESC)`, `Observation(TraceId)`, `Observation(ProjectId, Model, StartTime)`).
   AC: migration applies on a Testcontainers Postgres, and the indexes exist.
 - [ ] **#2 `feat(server): apply migrations on startup`**: dev/self-host only, behind a config switch.
   AC: tables are created on a clean DB at startup. The switch can turn it off.
