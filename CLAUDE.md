@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+Short rules and commands for Claude Code. **Read [PROJECT_BRIEF.md](PROJECT_BRIEF.md) first. It is the single source of truth.**
+Roadmap / issue list: [docs/roadmap.md](docs/roadmap.md). Decisions: [docs/decisions/](docs/decisions/).
+
+## Working agreement
+- **Language:** talk to the maintainer in **Turkish**. Everything in the repo (code, comments, commits, docs, issues, PRs) is in **English**. Exception: `PROJECT_BRIEF.md` stays in its Turkish original.
+- **One session = one task (one roadmap item / GitHub issue).** Loop: plan → wait for approval → implement → `build` + `test` → summarize → suggest a commit message.
+- Explain every important technical decision briefly (why + the alternative). Architectural decisions get an ADR in `docs/decisions/NNNN-title.md` (Context / Decision / Consequences; template `0000-template.md`).
+- Prefer simple, readable, testable code. No "clever" abstractions unless asked (e.g. no repository-over-EF).
+- Out-of-scope findings are **not** implemented. Note them under "Later" in `docs/roadmap.md`.
+- Never invent library APIs or package versions. Check NuGet/npm or the official docs, or ask.
+- **Out of MVP (don't add unless asked):** multi-user auth/roles, multi-tenancy/SaaS, ClickHouse, Kubernetes/Helm, prompt management, evaluator, alerting, OTLP, SDKs for other languages.
+
+## Commits & PRs
+- Conventional Commits: `feat(server): …`, `fix(sdk): …`, `docs: …`, `chore: …`, `test: …`, `ci: …`.
+- **No `Co-Authored-By` lines, no "Claude"/"AI generated" wording in commits, and no "Generated with Claude Code" in PR descriptions.**
+- Default branch: `main`.
+
+## Secrets
+- Never put API keys or connection strings in code. Use `deploy/.env` (git-ignored; template `deploy/.env.example`) or `dotnet user-secrets`.
+
+## Toolchain (pinned)
+- .NET SDK 10.0.405 (`global.json`, `rollForward: latestFeature`), target `net10.0`
+- Node 24 LTS (`.nvmrc`), used from the web milestone on
+- PostgreSQL 18 (`postgres:18-alpine`)
+- Tests: xUnit v3 on Microsoft Testing Platform (`global.json` → `test.runner`)
+- NuGet versions: Central Package Management in `Directory.Packages.props` (csproj files have no versions)
+
+## Commands (run from repo root)
+```bash
+dotnet build LlmObservability.slnx
+dotnet test --solution LlmObservability.slnx        # MTP mode: --solution is required
+
+# Local Postgres
+cp deploy/.env.example deploy/.env                  # first time only
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --wait
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env down
+
+# Server (http://localhost:5080, GET /health)
+dotnet run --project server/src/LlmObservability.Server
+
+# Sample
+dotnet run --project samples/LlmObservability.Samples.Console
+```
+
+## Layout
+- `server/src|tests`: ASP.NET Core API (ingestion + query)
+- `sdk/dotnet/src|tests`: `LlmObservability.Sdk` NuGet package
+- `samples/`: console app using the SDK
+- `web/`: Next.js dashboard (from roadmap #19)
+- `evaluator/`: Phase 4, README only
+- `deploy/`: docker-compose, `.env.example`
+- `docs/`: architecture, ADRs, roadmap
+
+## Code conventions
+- `Directory.Build.props`: nullable, implicit usings, warnings as errors, latest analyzers, code style enforced in build.
+- The product name lives in `Directory.Build.props` (`ProductSlug`, `ProductDisplayName`) and in the runtime constants `LlmObservabilityConstants` (SDK) / `ServerConstants` (server). Use them, don't hard-code the name.
+- Test names: `Method_or_behavior_expected_result` (underscores allowed in tests).

@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/samples/">
+    <Project Path="samples/LlmObservability.Samples.Console/LlmObservability.Samples.Console.csproj" />
+  </Folder>
+  <Folder Name="/sdk/">
+    <Project Path="sdk/dotnet/src/LlmObservability.Sdk/LlmObservability.Sdk.csproj" />
+    <Project Path="sdk/dotnet/tests/LlmObservability.Sdk.Tests/LlmObservability.Sdk.Tests.csproj" />
+  </Folder>
+  <Folder Name="/server/">
+    <Project Path="server/src/LlmObservability.Server/LlmObservability.Server.csproj" />
+    <Project Path="server/tests/LlmObservability.Server.Tests/LlmObservability.Server.Tests.csproj" />
+  </Folder>
+</Solution>

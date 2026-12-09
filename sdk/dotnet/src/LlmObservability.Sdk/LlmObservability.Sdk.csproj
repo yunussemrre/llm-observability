@@ -1,0 +1,29 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>LlmObservability.Sdk</RootNamespace>
+    <!-- Public library: every public member must have XML docs. -->
+    <NoWarn>$(NoWarn.Replace(';CS1591', ''))</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="NuGet package">
+    <IsPackable>true</IsPackable>
+    <PackageId>LlmObservability.Sdk</PackageId>
+    <Version>0.1.0-dev</Version>
+    <Description>Capture every LLM call made through Microsoft.Extensions.AI IChatClient and send it to a self-hosted $(ProductDisplayName) server.</Description>
+    <PackageTags>llm;observability;tracing;openai;microsoft-extensions-ai;ichatclient</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- SourceLink is built into the .NET SDK (8+) for GitHub repos; these make the package debuggable. -->
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+    <InternalsVisibleTo Include="LlmObservability.Sdk.Tests" />
+  </ItemGroup>
+
+</Project>

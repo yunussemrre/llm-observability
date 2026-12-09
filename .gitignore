@@ -1,0 +1,45 @@
+# --- Secrets ---
+.env
+.env.*
+!.env.example
+
+# --- .NET ---
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+TestResults/
+*.trx
+*.coverage
+coverage*.xml
+artifacts/
+*.nupkg
+*.snupkg
+
+# --- Node / Next.js ---
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+.pnpm-debug.log*
+coverage/
+
+# --- Python (evaluator, later) ---
+__pycache__/
+*.py[cod]
+.venv/
+
+# --- IDE / OS ---
+.vs/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Local editor/assistant settings ---
+.claude/settings.local.json

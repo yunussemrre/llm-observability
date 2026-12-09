@@ -1,0 +1,86 @@
+# Roadmap: Phase 1 (MVP, v0.1.0)
+
+Each item becomes one GitHub issue and ideally one PR. Format: **title**, then description, then **AC** (acceptance criteria).
+Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions/](decisions/).
+
+## H0: Foundations
+- [x] **#0 `chore: scaffold monorepo, solution, compose and initial ADRs`**: folder layout, `.slnx`, build props, CPM, editorconfig, Postgres compose, CLAUDE.md, ADRs 0001–0007, minimal CI.
+  AC: `dotnet build` has 0 warnings, `dotnet test` is green, Postgres is healthy via compose.
+
+## H1: Server
+- [ ] **#1 `feat(server): EF Core data model and initial migration`**: Project, ApiKey, Trace, Observation, ModelPrice + indexes (`Trace(ProjectId, StartTime DESC)`, `Observation(TraceId)`, `Observation(ProjectId, Model, StartTime)`).
+  AC: migration applies on a Testcontainers Postgres, and the indexes exist.
+- [ ] **#2 `feat(server): apply migrations on startup`**: dev/self-host only, behind a config switch.
+  AC: tables are created on a clean DB at startup. The switch can turn it off.
+- [ ] **#3 `feat(server): API key generation and hashing`**: key = recognizable prefix + random secret. Only the SHA-256 hash and `KeyPrefix` are stored.
+  AC: the plain key is never persisted, and a revoked key gets 401.
+- [ ] **#4 `feat(server): x-api-key authentication handler`**: resolves the project from the key, updates `LastUsedAt` (throttled).
+  AC: missing or bad key → 401, valid key → project id available to the endpoint.
+- [ ] **#5 `feat(server): POST /api/v1/ingest contract and validation`**: request/response DTOs, per-item validation, partial success, limits 500 items / 5 MB → 413.
+  AC: 202 + `{ accepted, rejected[] }`, with tests for every error case.
+- [ ] **#6 `feat(server): Channel-based ingestion worker`**: bounded `Channel<T>` + `BackgroundService` batch writes, idempotent upsert (`ON CONFLICT`). See ADR 0003.
+  AC: sending the same batch twice creates no duplicates. A full queue → 503 + log. Shutdown drains the queue.
+- [ ] **#7 `feat(server): trace aggregates`**: TotalInputTokens/TotalOutputTokens/TotalCost/HasError/DurationMs are kept up to date as observations arrive.
+  AC: totals are correct even when observations arrive before or after their trace.
+- [ ] **#8 `docs(server): OpenAPI + Scalar for the ingestion contract`**
+  AC: `/scalar` shows the ingest endpoint with request/response schemas.
+- [ ] **#9 `feat(server): admin cookie authentication`**: env admin, `POST /api/v1/auth/login|logout`, `GET /api/v1/auth/me`. See ADR 0005.
+  AC: query endpoints without a cookie → 401. Wrong password → 401. Login attempts are rate-limited.
+
+## H2: SDK
+- [ ] **#10 `feat(sdk): options and DI registration (AddLlmObservability)`**
+  AC: missing endpoint or API key → clear validation error at startup.
+- [ ] **#11 `feat(sdk): ObservabilityChatClient for GetResponseAsync`**: latency, usage, model, provider, errors, `CaptureContent` switch.
+  AC: the user's exceptions are rethrown unchanged. SDK-internal errors are logged and swallowed.
+- [ ] **#12 `feat(sdk): streaming support`**: usage is collected when the stream completes.
+  AC: tested with a fake streaming client. Early cancellation still records an observation.
+- [ ] **#13 `feat(sdk): ILlmTracer and AsyncLocal trace context`**: an automatic trace is created when none is open. See ADR 0006.
+  AC: calls inside a scope share one trace. Concurrent requests don't mix traces.
+- [ ] **#14 `feat(sdk): batching background exporter`**: bounded channel, 100 items / 2 s (configurable), drop-oldest + log, flush on shutdown.
+  AC: tests with a fake HTTP handler for batching, flush and overflow.
+- [ ] **#15 `feat(sdk): retry with exponential backoff`**: limited retries. No retry on 4xx except 408/429.
+  AC: the app keeps working when the server is down (test). No exceptions reach the caller.
+- [ ] **#16 `feat(samples): console sample with a real LLM call`**: provider key from user-secrets.
+  AC: running the sample creates a trace in the DB within 5 seconds.
+
+## H3: Query API + Web
+- [ ] **#17 `feat(server): GET /api/v1/traces with filters and cursor pagination`**: from/to/model/status/search/limit/cursor.
+  AC: a test for each filter. The cursor stays stable when new rows arrive.
+- [ ] **#18 `feat(server): GET /api/v1/traces/{id} with observation tree`**
+  AC: the parent/child tree is correct, and unknown ids → 404.
+- [ ] **#19 `chore(web): scaffold Next.js + Tailwind + shadcn/ui + TanStack Query`**: strict TS, ESLint, Prettier, Vitest, dark/light theme, `/api` proxy to the server, `engines.node` pinned.
+  AC: lint + typecheck + build pass. CI web job added.
+- [ ] **#20 `feat(web): login page and session handling`**
+  AC: a logged-out user is redirected to login. Logout works.
+- [ ] **#21 `feat(web): traces list page`**: table, filters, cursor pagination, loading and empty states (an empty state shows how to connect the SDK).
+  AC: Vitest component test for the table and the empty state.
+- [ ] **#22 `feat(web): trace detail page`**: waterfall/tree on the left, observation panel on the right (input, output, params, tokens, cost, error), collapsible JSON, copy button.
+  AC: renders nested observations and error observations correctly.
+
+## H4: Cost + Overview
+- [ ] **#23 `feat(server): ModelPrice seed and cost calculation`**: pattern match (most specific wins), `ValidFrom`, client-sent cost as an override.
+  AC: unit tests for matching, date validity and the override.
+- [ ] **#24 `feat(server): metrics overview, timeseries and models endpoints`**: totals, error rate, avg/p95 latency (`percentile_cont`), daily series grouped by model.
+  AC: tests against known seeded data.
+- [ ] **#25 `feat(web): overview page with KPI cards and charts`**: Recharts, per-model breakdown, top 10 most expensive traces.
+  AC: date range changes refetch the data. Loading and empty states are designed.
+- [ ] **#26 `feat(web): settings page with API key management`**: project info, create a key (shown once), revoke a key. Includes the server project/key endpoints.
+  AC: a new key works for ingestion right away, and a revoked key gets 401.
+
+## H5: Release
+- [ ] **#27 `chore(deploy): Dockerfiles for server and web + full compose`**
+  AC: on a clean machine `docker compose up` → dashboard at http://localhost:3000. Migrations run automatically.
+- [ ] **#28 `ci: full pipeline (dotnet + web)`**
+  AC: required checks on PRs (build, test, lint, typecheck).
+- [ ] **#29 `ci(sdk): NuGet publish on tag`**
+  AC: pushing a `v*` tag publishes the package + symbols. The API key is stored in repo secrets.
+- [ ] **#30 `docs: README quickstart, architecture diagram, demo GIF`**
+  AC: a new user goes from zero to seeing a trace in 5 minutes by following the README.
+- [ ] **#31 `chore: v0.1.0 release`**
+  AC: every item of the brief's Definition of Done is checked. GitHub release + NuGet 0.1.0.
+
+## Later (noted, out of current scope)
+- Activity/OpenTelemetry bridge for the SDK (with OTLP ingestion, Phase 3).
+- Data retention / cleanup of old traces.
+- Multi-targeting the SDK to older .NET versions, if users ask (ADR 0007).
+- `NuGet.config` with package source mapping (supply-chain hardening).
