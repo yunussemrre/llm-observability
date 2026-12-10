@@ -14,8 +14,8 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: tables are created on a clean DB at startup. The switch can turn it off.
 - [x] **#3 `feat(server): API key generation and hashing`**: key = recognizable prefix + random secret. Only the SHA-256 hash and `KeyPrefix` are stored. See ADR 0009.
   AC: the plain key is never persisted, and a revoked key is not found by the lookup (the HTTP 401 is tested in #4).
-- [ ] **#4 `feat(server): x-api-key authentication handler`**: resolves the project from the key, updates `LastUsedAt` (throttled).
-  AC: missing or bad key → 401, valid key → project id available to the endpoint.
+- [x] **#4 `feat(server): x-api-key authentication handler`**: resolves the project from the key, updates `LastUsedAt` (throttled, at most once per minute per key). Adds `GET /api/v1/auth/api-key` so SDKs/users can check a key.
+  AC: missing, bad or revoked key → 401, valid key → project id available to the endpoint.
 - [ ] **#5 `feat(server): POST /api/v1/ingest contract and validation`**: request/response DTOs, per-item validation, partial success, limits 500 items / 5 MB → 413.
   AC: 202 + `{ accepted, rejected[] }`, with tests for every error case.
 - [ ] **#6 `feat(server): Channel-based ingestion worker`**: bounded `Channel<T>` + `BackgroundService` batch writes, idempotent upsert (`ON CONFLICT`). See ADR 0003.
@@ -85,5 +85,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Multi-targeting the SDK to older .NET versions, if users ask (ADR 0007).
 - `NuGet.config` with package source mapping (supply-chain hardening).
 - **First project + API key before the settings UI (#26):** the sample app (#16) needs a real key earlier. Options: a dev-only bootstrap (create a default project + print a key on first start), or build the project/key endpoints earlier. Decide before #16.
+- Cache API key lookups in memory (short TTL) if the per-request DB lookup ever shows up in profiles. Trade-off: a revoked key keeps working until the cache entry expires.
+- Return RFC 7807 ProblemDetails bodies for 401/4xx responses (consider together with ingestion errors in #5).
 - `/health` should also check the database (e.g. ASP.NET Core health checks with a DbContext check). Today it returns "ok" even when Postgres is down.
 - Rename price columns to `input_price_per_1m` / `output_price_per_1m` (snake_case currently produces `..._per1m`). Consider in #23.

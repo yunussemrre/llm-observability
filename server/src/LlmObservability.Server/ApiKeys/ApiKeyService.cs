@@ -7,6 +7,9 @@ namespace LlmObservability.Server.ApiKeys;
 /// <summary>Creates, finds and revokes project API keys. Only hashes are ever stored.</summary>
 internal sealed class ApiKeyService(AppDbContext db, TimeProvider time)
 {
+    /// <summary>Minimum time between two <c>LastUsedAt</c> writes for the same key.</summary>
+    public static readonly TimeSpan LastUsedUpdateInterval = TimeSpan.FromMinutes(1);
+
     /// <summary>
     /// Creates a key for the project. The returned <see cref="CreatedApiKey.PlainKey"/> is the only time
     /// the full key is available; callers must show it once and never log or store it.
@@ -45,6 +48,26 @@ internal sealed class ApiKeyService(AppDbContext db, TimeProvider time)
         return await db.ApiKeys
             .AsNoTracking()
             .SingleOrDefaultAsync(k => k.KeyHash == hash && k.RevokedAt == null, ct);
+    }
+
+    /// <summary>
+    /// Records that the key was used, but writes at most once per <see cref="LastUsedUpdateInterval"/> per key,
+    /// so frequent SDK requests don't turn into a database write each time.
+    /// </summary>
+    public async Task TouchLastUsedAsync(ApiKey apiKey, CancellationToken ct = default)
+    {
+        var now = time.GetUtcNow().UtcDateTime;
+        var threshold = now - LastUsedUpdateInterval;
+        if (apiKey.LastUsedAt is { } lastUsed && lastUsed >= threshold)
+        {
+            return; // recent enough, skip the write
+        }
+
+        // One UPDATE statement; the WHERE clause re-checks the condition in the database,
+        // so concurrent requests can't move the timestamp more often than intended.
+        await db.ApiKeys
+            .Where(k => k.Id == apiKey.Id && (k.LastUsedAt == null || k.LastUsedAt < threshold))
+            .ExecuteUpdateAsync(s => s.SetProperty(k => k.LastUsedAt, (DateTime?)now), ct);
     }
 
     /// <summary>Revokes the key. Returns false if it doesn't exist. Revoking twice keeps the first time.</summary>

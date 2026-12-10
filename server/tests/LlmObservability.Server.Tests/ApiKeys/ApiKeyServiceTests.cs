@@ -104,12 +104,4 @@ public sealed class ApiKeyServiceTests(PostgresFixture postgres)
         await using var command = new NpgsqlCommand(sql, connection);
         return (string)(await command.ExecuteScalarAsync(Ct))!;
     }
-
-    /// <summary>A clock the test controls (the real one can't be used to check exact times).</summary>
-    private sealed class FixedTimeProvider(DateTimeOffset now) : TimeProvider
-    {
-        public DateTimeOffset Now { get; set; } = now;
-
-        public override DateTimeOffset GetUtcNow() => Now;
-    }
 }
