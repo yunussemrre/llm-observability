@@ -103,13 +103,7 @@ public sealed class DatabaseSchemaTests(PostgresFixture postgres)
         Assert.False(db.Database.HasPendingModelChanges());
     }
 
-    private async Task<string> CreateMigratedDatabaseAsync()
-    {
-        var connectionString = postgres.CreateDatabaseConnectionString();
-        await using var db = PostgresFixture.CreateContext(connectionString);
-        await db.Database.MigrateAsync(Ct);
-        return connectionString;
-    }
+    private Task<string> CreateMigratedDatabaseAsync() => postgres.CreateMigratedDatabaseAsync(Ct);
 
     private async Task<List<string>> QueryStringsAsync(string connectionString, string sql)
     {

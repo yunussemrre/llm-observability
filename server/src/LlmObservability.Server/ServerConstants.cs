@@ -17,6 +17,11 @@ internal static class ServerConstants
     /// </summary>
     public const string MigrateOnStartupKey = "Database:MigrateOnStartup";
 
+    /// <summary>
+    /// Every API key starts with this, so leaked keys are easy to recognize (and to detect with secret scanners).
+    /// </summary>
+    public const string ApiKeyPrefix = "llmobs_";
+
     /// <summary>HTTP header carrying the project API key on ingestion requests.</summary>
     public const string ApiKeyHeader = "x-api-key";
 }

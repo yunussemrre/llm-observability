@@ -1,4 +1,5 @@
 using LlmObservability.Server;
+using LlmObservability.Server.ApiKeys;
 using LlmObservability.Server.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +8,9 @@ var builder = WebApplication.CreateBuilder(args);
 // It is never stored in appsettings or code.
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseAppDatabase(builder.Configuration.GetConnectionString(ServerConstants.ConnectionStringName)));
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ApiKeyService>();
 
 var app = builder.Build();
 

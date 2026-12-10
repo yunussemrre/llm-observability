@@ -29,6 +29,15 @@ public sealed class PostgresFixture : IAsyncLifetime
         return builder.ConnectionString;
     }
 
+    /// <summary>Creates a new database with all migrations applied and returns its connection string.</summary>
+    public async Task<string> CreateMigratedDatabaseAsync(CancellationToken ct)
+    {
+        var connectionString = CreateDatabaseConnectionString();
+        await using var db = CreateContext(connectionString);
+        await db.Database.MigrateAsync(ct);
+        return connectionString;
+    }
+
     /// <summary>Creates a DbContext configured exactly like the server (shared <c>UseAppDatabase</c>).</summary>
     public static AppDbContext CreateContext(string connectionString)
     {

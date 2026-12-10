@@ -40,7 +40,7 @@ flowchart TD
 2. **Ingestion returns fast.** The endpoint validates, enqueues, and returns `202 Accepted`. DB writes happen in a background worker ([ADR 0003](decisions/0003-channel-based-ingestion.md)).
 3. **Idempotent.** IDs are generated client-side as UUIDv7 ([ADR 0004](decisions/0004-uuidv7-ids.md)). Duplicate IDs are upserted or ignored, so retries never create duplicates.
 4. **OpenTelemetry-friendly.** Field names follow the OTel GenAI semantic conventions (`gen_ai.*`) where they apply, so OTLP ingestion can be added later.
-5. **Single tenant, many projects.** One install hosts many projects, each with its own API keys. The dashboard is protected by one admin account ([ADR 0005](decisions/0005-dashboard-auth-env-admin-cookie.md)).
+5. **Single tenant, many projects.** One install hosts many projects, each with its own API keys. Only SHA-256 hashes of keys are stored ([ADR 0009](decisions/0009-api-key-format-and-hashing.md)). The dashboard is protected by one admin account ([ADR 0005](decisions/0005-dashboard-auth-env-admin-cookie.md)).
 
 ## Data model (initial)
 `Project`, `ApiKey` (hash only), `Trace` (with denormalized totals), `Observation` (tree via `ParentObservationId`), `ModelPrice`. Entities: `server/src/LlmObservability.Server/Domain`. Mappings (column types, indexes, FKs): `Data/Configurations`. Tables and columns use snake_case. Out-of-order arrival of observations is handled with stub traces ([ADR 0008](decisions/0008-out-of-order-ingestion-stub-traces.md)).

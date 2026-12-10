@@ -12,8 +12,8 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: migration applies on a Testcontainers Postgres, and the indexes exist.
 - [x] **#2 `feat(server): apply migrations on startup`**: dev/self-host only, behind a config switch.
   AC: tables are created on a clean DB at startup. The switch can turn it off.
-- [ ] **#3 `feat(server): API key generation and hashing`**: key = recognizable prefix + random secret. Only the SHA-256 hash and `KeyPrefix` are stored.
-  AC: the plain key is never persisted, and a revoked key gets 401.
+- [x] **#3 `feat(server): API key generation and hashing`**: key = recognizable prefix + random secret. Only the SHA-256 hash and `KeyPrefix` are stored. See ADR 0009.
+  AC: the plain key is never persisted, and a revoked key is not found by the lookup (the HTTP 401 is tested in #4).
 - [ ] **#4 `feat(server): x-api-key authentication handler`**: resolves the project from the key, updates `LastUsedAt` (throttled).
   AC: missing or bad key → 401, valid key → project id available to the endpoint.
 - [ ] **#5 `feat(server): POST /api/v1/ingest contract and validation`**: request/response DTOs, per-item validation, partial success, limits 500 items / 5 MB → 413.
@@ -84,5 +84,6 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Data retention / cleanup of old traces.
 - Multi-targeting the SDK to older .NET versions, if users ask (ADR 0007).
 - `NuGet.config` with package source mapping (supply-chain hardening).
+- **First project + API key before the settings UI (#26):** the sample app (#16) needs a real key earlier. Options: a dev-only bootstrap (create a default project + print a key on first start), or build the project/key endpoints earlier. Decide before #16.
 - `/health` should also check the database (e.g. ASP.NET Core health checks with a DbContext check). Today it returns "ok" even when Postgres is down.
 - Rename price columns to `input_price_per_1m` / `output_price_per_1m` (snake_case currently produces `..._per1m`). Consider in #23.
