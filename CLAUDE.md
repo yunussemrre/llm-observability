@@ -44,6 +44,8 @@ dotnet tool restore
 dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5432;Database=llm_observability;Username=<user>;Password=<password>" --project server/src/LlmObservability.Server
 
 # EF Core migrations (files live in server/src/LlmObservability.Server/Data/Migrations)
+# The server applies pending migrations on startup when Database:MigrateOnStartup=true
+# (true in appsettings.Development.json, false by default; env var Database__MigrateOnStartup).
 dotnet ef migrations add <Name> --project server/src/LlmObservability.Server --output-dir Data/Migrations
 dotnet ef database update --project server/src/LlmObservability.Server
 
@@ -69,4 +71,5 @@ dotnet run --project samples/LlmObservability.Samples.Console
 - Test names: `Method_or_behavior_expected_result` (underscores allowed in tests).
 - Data access: EF Core directly via `AppDbContext` (no repository layer). Entities in `Domain/`, mappings in `Data/Configurations/` (one `IEntityTypeConfiguration` per entity). DB naming is snake_case. DbContext options come only from `UseAppDatabase(...)`.
 - After changing an entity, always add a migration. The test `Model_has_no_changes_missing_from_migrations` fails otherwise.
+- Start the server in tests with `ServerFactory` (migration OFF and no DB by default; pass a connection string / `migrateOnStartup: true` when needed).
 - Server integration tests use the shared `PostgresFixture` (Testcontainers, one container per test run, one fresh database per test). Docker must be running.

@@ -10,7 +10,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 ## H1: Server
 - [x] **#1 `feat(server): EF Core data model and initial migration`**: Project, ApiKey, Trace, Observation, ModelPrice + indexes (`Trace(ProjectId, StartTime DESC)`, `Observation(TraceId)`, `Observation(ProjectId, Model, StartTime)`).
   AC: migration applies on a Testcontainers Postgres, and the indexes exist.
-- [ ] **#2 `feat(server): apply migrations on startup`**: dev/self-host only, behind a config switch.
+- [x] **#2 `feat(server): apply migrations on startup`**: dev/self-host only, behind a config switch.
   AC: tables are created on a clean DB at startup. The switch can turn it off.
 - [ ] **#3 `feat(server): API key generation and hashing`**: key = recognizable prefix + random secret. Only the SHA-256 hash and `KeyPrefix` are stored.
   AC: the plain key is never persisted, and a revoked key gets 401.
@@ -84,3 +84,5 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Data retention / cleanup of old traces.
 - Multi-targeting the SDK to older .NET versions, if users ask (ADR 0007).
 - `NuGet.config` with package source mapping (supply-chain hardening).
+- `/health` should also check the database (e.g. ASP.NET Core health checks with a DbContext check). Today it returns "ok" even when Postgres is down.
+- Rename price columns to `input_price_per_1m` / `output_price_per_1m` (snake_case currently produces `..._per1m`). Consider in #23.

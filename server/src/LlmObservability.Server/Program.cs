@@ -12,4 +12,7 @@ var app = builder.Build();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = ServerConstants.ServiceName }));
 
-app.Run();
+// Runs before the server listens, so no request ever sees an outdated schema.
+await app.MigrateDatabaseIfEnabledAsync();
+
+await app.RunAsync();

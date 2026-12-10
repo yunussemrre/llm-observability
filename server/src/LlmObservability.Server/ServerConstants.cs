@@ -11,6 +11,12 @@ internal static class ServerConstants
     /// <summary>Name under <c>ConnectionStrings</c>, e.g. env var <c>ConnectionStrings__Postgres</c>.</summary>
     public const string ConnectionStringName = "Postgres";
 
+    /// <summary>
+    /// Config switch: apply pending EF Core migrations when the server starts.
+    /// Off by default, on in Development and in the self-host Docker setup (env var <c>Database__MigrateOnStartup</c>).
+    /// </summary>
+    public const string MigrateOnStartupKey = "Database:MigrateOnStartup";
+
     /// <summary>HTTP header carrying the project API key on ingestion requests.</summary>
     public const string ApiKeyHeader = "x-api-key";
 }
