@@ -17,6 +17,8 @@ builder.Services.AddScoped<ApiKeyService>();
 // Factory: the capacity is read from the app's final configuration when the queue is first needed.
 builder.Services.AddSingleton(sp => new IngestionQueue(
     sp.GetRequiredService<IConfiguration>().GetValue(ServerConstants.IngestionQueueCapacityKey, IngestionLimits.DefaultQueueCapacity)));
+builder.Services.AddScoped<IngestionWriter>();
+builder.Services.AddHostedService<IngestionWorker>();
 
 // Authentication: "who is calling?" SDKs prove it with x-api-key. The dashboard cookie scheme comes in #9.
 builder.Services.AddAuthentication()

@@ -1,8 +1,10 @@
+using LlmObservability.Server.Ingestion;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace LlmObservability.Server.Tests.Infrastructure;
 
@@ -15,7 +17,8 @@ public sealed class ServerFactory(
     string? connectionString = null,
     bool migrateOnStartup = false,
     TimeProvider? timeProvider = null,
-    IReadOnlyDictionary<string, string?>? settings = null)
+    IReadOnlyDictionary<string, string?>? settings = null,
+    bool runIngestionWorker = true)
     : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -40,10 +43,20 @@ public sealed class ServerFactory(
             config.AddInMemoryCollection(values);
         });
 
-        if (timeProvider is not null)
+        builder.ConfigureTestServices(services =>
         {
-            // Registered after the app's own services, so it replaces TimeProvider.System.
-            builder.ConfigureTestServices(services => services.AddSingleton(timeProvider));
-        }
+            if (timeProvider is not null)
+            {
+                // Registered after the app's own services, so it replaces TimeProvider.System.
+                services.AddSingleton(timeProvider);
+            }
+
+            if (!runIngestionWorker)
+            {
+                // Tests that inspect the queue directly must not race the background consumer.
+                services.Remove(services.Single(d =>
+                    d.ServiceType == typeof(IHostedService) && d.ImplementationType == typeof(IngestionWorker)));
+            }
+        });
     }
 }

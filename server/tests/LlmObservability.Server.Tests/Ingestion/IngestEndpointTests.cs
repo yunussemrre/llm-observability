@@ -108,7 +108,8 @@ public sealed class IngestEndpointTests(PostgresFixture postgres)
         var settings = queueCapacity is null
             ? null
             : new Dictionary<string, string?> { [ServerConstants.IngestionQueueCapacityKey] = queueCapacity.ToString() };
-        return new TestServerWithKey(new ServerFactory(connectionString, settings: settings), apiKey.PlainKey, apiKey.ApiKey.ProjectId);
+        var factory = new ServerFactory(connectionString, settings: settings, runIngestionWorker: false);
+        return new TestServerWithKey(factory, apiKey.PlainKey, apiKey.ApiKey.ProjectId);
     }
 
     private static string TraceJson(Guid? id = null) =>
@@ -139,7 +140,7 @@ public sealed class IngestEndpointTests(PostgresFixture postgres)
             return await client.PostAsync(IngestUrl, content, ct);
         }
 
-        /// <summary>Reads what the endpoint queued (the background worker that consumes it comes in #6).</summary>
+        /// <summary>Reads what the endpoint queued (the background worker is switched off in these tests).</summary>
         public List<IngestionItem> DrainQueue()
         {
             var reader = factory.Services.GetRequiredService<IngestionQueue>().Reader;

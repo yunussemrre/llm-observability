@@ -72,7 +72,8 @@ dotnet run --project samples/LlmObservability.Samples.Console
 - Data access: EF Core directly via `AppDbContext` (no repository layer). Entities in `Domain/`, mappings in `Data/Configurations/` (one `IEntityTypeConfiguration` per entity). DB naming is snake_case. DbContext options come only from `UseAppDatabase(...)`.
 - After changing an entity, always add a migration. The test `Model_has_no_changes_missing_from_migrations` fails otherwise.
 - SDK-facing endpoints: `.RequireAuthorization(ApiKeyAuthenticationDefaults.Policy)` and read the project with `User.GetProjectId()` (`Auth/`). Never log API keys.
-- Ingestion (`Ingestion/`): `IngestionValidator` (pure, per item) → `IngestionQueue` (bounded channel) → worker. `ProjectId` always comes from the API key, never from the request body. Limits live in `IngestionLimits`.
+- Ingestion (`Ingestion/`): `IngestionValidator` (pure, per item) → `IngestionQueue` (bounded channel) → `IngestionWorker` → `IngestionWriter`. `ProjectId` always comes from the API key, never from the request body. Limits live in `IngestionLimits`. Writes are idempotent upserts that never touch rows of another project (`ON CONFLICT ... WHERE project_id = EXCLUDED.project_id`).
+- Tests that read `IngestionQueue` directly: `new ServerFactory(..., runIngestionWorker: false)`.
 - Read config in DI factories (`sp => ...`), not via `builder.Configuration` before `Build()`, so test overrides apply.
 - Time: inject `TimeProvider` (never `DateTime.UtcNow` in logic); tests use `FixedTimeProvider`.
 - Start the server in tests with `ServerFactory` (migration OFF and no DB by default; pass a connection string / `migrateOnStartup: true` when needed).

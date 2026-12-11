@@ -18,7 +18,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: missing, bad or revoked key → 401, valid key → project id available to the endpoint.
 - [x] **#5 `feat(server): POST /api/v1/ingest contract and validation`**: request/response DTOs, per-item validation (each item parsed on its own), partial success, limits 500 items / 5 MB → 413. Also the bounded `IngestionQueue` (writer side): full queue → 503 + `Retry-After`.
   AC: 202 + `{ accepted, rejected[] }`, with tests for every error case.
-- [ ] **#6 `feat(server): Channel-based ingestion worker`**: `BackgroundService` that reads `IngestionQueue`, writes in batches with idempotent upsert (`ON CONFLICT`), creates stub traces (ADR 0008). See ADR 0003.
+- [x] **#6 `feat(server): Channel-based ingestion worker`**: `BackgroundService` that reads `IngestionQueue`, writes in batches with idempotent upsert (`ON CONFLICT`), creates stub traces (ADR 0008). See ADR 0003.
   AC: sending the same batch twice creates no duplicates. Observation before its trace works. Shutdown drains the queue.
 - [ ] **#7 `feat(server): trace aggregates`**: TotalInputTokens/TotalOutputTokens/TotalCost/HasError/DurationMs are kept up to date as observations arrive.
   AC: totals are correct even when observations arrive before or after their trace.
@@ -88,4 +88,5 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Cache API key lookups in memory (short TTL) if the per-request DB lookup ever shows up in profiles. Trade-off: a revoked key keeps working until the cache entry expires.
 - Return RFC 7807 ProblemDetails bodies for 401/4xx responses (consider together with ingestion errors in #5).
 - `/health` should also check the database (e.g. ASP.NET Core health checks with a DbContext check). Today it returns "ok" even when Postgres is down.
+- Faster ingestion writes: today each item is one `INSERT ... ON CONFLICT` inside one transaction per group. If profiles show it, batch them (`NpgsqlBatch`, or `COPY` into a temp table + one upsert).
 - Rename price columns to `input_price_per_1m` / `output_price_per_1m` (snake_case currently produces `..._per1m`). Consider in #23.

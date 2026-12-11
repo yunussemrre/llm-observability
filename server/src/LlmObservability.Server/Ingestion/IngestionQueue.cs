@@ -3,7 +3,7 @@ using System.Threading.Channels;
 namespace LlmObservability.Server.Ingestion;
 
 /// <summary>
-/// Bounded in-memory queue between the ingestion endpoint (writer) and the background worker (reader, #6).
+/// Bounded in-memory queue between the ingestion endpoint (writer) and <see cref="IngestionWorker"/> (reader).
 /// See ADR 0003. Bounded on purpose: under overload we answer 503 instead of growing memory without limit.
 /// </summary>
 internal sealed class IngestionQueue(int capacity)
