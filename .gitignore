@@ -43,3 +43,4 @@ Thumbs.db
 
 # --- Local editor/assistant settings ---
 .claude/settings.local.json
+.claude/settings.json

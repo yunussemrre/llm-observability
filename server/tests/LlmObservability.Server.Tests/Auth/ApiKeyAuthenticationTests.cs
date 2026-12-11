@@ -2,7 +2,6 @@ using System.Net;
 using System.Net.Http.Json;
 using LlmObservability.Server.ApiKeys;
 using LlmObservability.Server.Auth;
-using LlmObservability.Server.Domain;
 using LlmObservability.Server.Tests.Infrastructure;
 
 namespace LlmObservability.Server.Tests.Auth;
@@ -102,16 +101,8 @@ public sealed class ApiKeyAuthenticationTests(PostgresFixture postgres)
         return await client.GetAsync(ApiKeyInfoUrl, Ct);
     }
 
-    private async Task<(string ConnectionString, CreatedApiKey Created)> CreateDatabaseWithKeyAsync()
-    {
-        var connectionString = await postgres.CreateMigratedDatabaseAsync(Ct);
-        await using var db = PostgresFixture.CreateContext(connectionString);
-        var project = new Project { Name = "demo" };
-        db.Projects.Add(project);
-        await db.SaveChangesAsync(Ct);
-        var created = await new ApiKeyService(db, TimeProvider.System).CreateAsync(project.Id, "backend", Ct);
-        return (connectionString, created);
-    }
+    private Task<(string ConnectionString, CreatedApiKey ApiKey)> CreateDatabaseWithKeyAsync() =>
+        postgres.CreateDatabaseWithApiKeyAsync(Ct);
 
     private async Task<DateTime?> ReadLastUsedAtAsync(string connectionString, Guid apiKeyId)
     {

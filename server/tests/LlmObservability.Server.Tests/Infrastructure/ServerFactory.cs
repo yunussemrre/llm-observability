@@ -14,7 +14,8 @@ namespace LlmObservability.Server.Tests.Infrastructure;
 public sealed class ServerFactory(
     string? connectionString = null,
     bool migrateOnStartup = false,
-    TimeProvider? timeProvider = null)
+    TimeProvider? timeProvider = null,
+    IReadOnlyDictionary<string, string?>? settings = null)
     : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -22,16 +23,21 @@ public sealed class ServerFactory(
         builder.ConfigureAppConfiguration(config =>
         {
             // Added last, so these values win over appsettings*.json.
-            var settings = new Dictionary<string, string?>
+            var values = new Dictionary<string, string?>
             {
                 [ServerConstants.MigrateOnStartupKey] = migrateOnStartup.ToString(),
             };
             if (connectionString is not null)
             {
-                settings[$"ConnectionStrings:{ServerConstants.ConnectionStringName}"] = connectionString;
+                values[$"ConnectionStrings:{ServerConstants.ConnectionStringName}"] = connectionString;
             }
 
-            config.AddInMemoryCollection(settings);
+            foreach (var (key, value) in settings ?? new Dictionary<string, string?>())
+            {
+                values[key] = value;
+            }
+
+            config.AddInMemoryCollection(values);
         });
 
         if (timeProvider is not null)

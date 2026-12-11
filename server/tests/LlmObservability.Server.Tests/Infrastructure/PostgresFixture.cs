@@ -1,4 +1,6 @@
+using LlmObservability.Server.ApiKeys;
 using LlmObservability.Server.Data;
+using LlmObservability.Server.Domain;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Testcontainers.PostgreSql;
@@ -36,6 +38,18 @@ public sealed class PostgresFixture : IAsyncLifetime
         await using var db = CreateContext(connectionString);
         await db.Database.MigrateAsync(ct);
         return connectionString;
+    }
+
+    /// <summary>Migrated database with one project and one API key (the plain key is returned for requests).</summary>
+    internal async Task<(string ConnectionString, CreatedApiKey ApiKey)> CreateDatabaseWithApiKeyAsync(CancellationToken ct)
+    {
+        var connectionString = await CreateMigratedDatabaseAsync(ct);
+        await using var db = CreateContext(connectionString);
+        var project = new Project { Name = "demo" };
+        db.Projects.Add(project);
+        await db.SaveChangesAsync(ct);
+        var created = await new ApiKeyService(db, TimeProvider.System).CreateAsync(project.Id, "backend", ct);
+        return (connectionString, created);
     }
 
     /// <summary>Creates a DbContext configured exactly like the server (shared <c>UseAppDatabase</c>).</summary>

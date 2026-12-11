@@ -2,6 +2,7 @@ using LlmObservability.Server;
 using LlmObservability.Server.ApiKeys;
 using LlmObservability.Server.Auth;
 using LlmObservability.Server.Data;
+using LlmObservability.Server.Ingestion;
 using Microsoft.AspNetCore.Authentication;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -13,6 +14,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ApiKeyService>();
+// Factory: the capacity is read from the app's final configuration when the queue is first needed.
+builder.Services.AddSingleton(sp => new IngestionQueue(
+    sp.GetRequiredService<IConfiguration>().GetValue(ServerConstants.IngestionQueueCapacityKey, IngestionLimits.DefaultQueueCapacity)));
 
 // Authentication: "who is calling?" SDKs prove it with x-api-key. The dashboard cookie scheme comes in #9.
 builder.Services.AddAuthentication()
@@ -31,6 +35,7 @@ app.UseAuthorization();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = ServerConstants.ServiceName }));
 app.MapApiKeyEndpoints();
+app.MapIngestionEndpoints();
 
 // Runs before the server listens, so no request ever sees an outdated schema.
 await app.MigrateDatabaseIfEnabledAsync();

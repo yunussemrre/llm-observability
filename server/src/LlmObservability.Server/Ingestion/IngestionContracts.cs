@@ -1,0 +1,89 @@
+using System.Text.Json;
+using LlmObservability.Server.Domain;
+
+namespace LlmObservability.Server.Ingestion;
+
+// ---- Wire format (request) --------------------------------------------------------------------
+// Every field is nullable on purpose: missing fields are reported by IngestionValidator with a clear
+// per-item reason instead of failing the whole request inside the JSON serializer.
+// Times are strings so the validator can insist on an explicit UTC offset.
+
+internal sealed class TraceItemDto
+{
+    public Guid? Id { get; init; }
+
+    public string? Name { get; init; }
+
+    public string? StartTime { get; init; }
+
+    public string? EndTime { get; init; }
+
+    public string? UserId { get; init; }
+
+    public string? SessionId { get; init; }
+
+    public string[]? Tags { get; init; }
+
+    public JsonElement? Metadata { get; init; }
+}
+
+internal sealed class ObservationItemDto
+{
+    public Guid? Id { get; init; }
+
+    public Guid? TraceId { get; init; }
+
+    public Guid? ParentObservationId { get; init; }
+
+    public string? ObservationType { get; init; }
+
+    public string? Name { get; init; }
+
+    public string? StartTime { get; init; }
+
+    public string? EndTime { get; init; }
+
+    public string? Provider { get; init; }
+
+    public string? Model { get; init; }
+
+    public JsonElement? Input { get; init; }
+
+    public JsonElement? Output { get; init; }
+
+    public JsonElement? ModelParameters { get; init; }
+
+    public UsageDto? Usage { get; init; }
+
+    public string? Status { get; init; }
+
+    public string? ErrorMessage { get; init; }
+
+    public JsonElement? Metadata { get; init; }
+}
+
+internal sealed class UsageDto
+{
+    public long? InputTokens { get; init; }
+
+    public long? OutputTokens { get; init; }
+}
+
+// ---- Wire format (response) -------------------------------------------------------------------
+
+/// <summary>Body of the 202 response. Rejected items will fail again if resent, so SDKs log and drop them.</summary>
+internal sealed record IngestionResponse(int Accepted, IReadOnlyList<RejectedItem> Rejected);
+
+/// <param name="Index">Position in the batch, so items without a valid id can still be identified.</param>
+/// <param name="Id">The item's id as sent, if any.</param>
+/// <param name="Reason">Why the item was rejected.</param>
+internal sealed record RejectedItem(int Index, string? Id, string Reason);
+
+// ---- Queue items (validated, ready to persist) -----------------------------------------------
+
+/// <summary>A validated batch item, already mapped to an entity with the caller's project id.</summary>
+internal abstract record IngestionItem;
+
+internal sealed record TraceIngestionItem(Trace Trace) : IngestionItem;
+
+internal sealed record ObservationIngestionItem(Observation Observation) : IngestionItem;

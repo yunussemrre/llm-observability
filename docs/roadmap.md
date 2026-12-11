@@ -16,10 +16,10 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: the plain key is never persisted, and a revoked key is not found by the lookup (the HTTP 401 is tested in #4).
 - [x] **#4 `feat(server): x-api-key authentication handler`**: resolves the project from the key, updates `LastUsedAt` (throttled, at most once per minute per key). Adds `GET /api/v1/auth/api-key` so SDKs/users can check a key.
   AC: missing, bad or revoked key → 401, valid key → project id available to the endpoint.
-- [ ] **#5 `feat(server): POST /api/v1/ingest contract and validation`**: request/response DTOs, per-item validation, partial success, limits 500 items / 5 MB → 413.
+- [x] **#5 `feat(server): POST /api/v1/ingest contract and validation`**: request/response DTOs, per-item validation (each item parsed on its own), partial success, limits 500 items / 5 MB → 413. Also the bounded `IngestionQueue` (writer side): full queue → 503 + `Retry-After`.
   AC: 202 + `{ accepted, rejected[] }`, with tests for every error case.
-- [ ] **#6 `feat(server): Channel-based ingestion worker`**: bounded `Channel<T>` + `BackgroundService` batch writes, idempotent upsert (`ON CONFLICT`). See ADR 0003.
-  AC: sending the same batch twice creates no duplicates. A full queue → 503 + log. Shutdown drains the queue.
+- [ ] **#6 `feat(server): Channel-based ingestion worker`**: `BackgroundService` that reads `IngestionQueue`, writes in batches with idempotent upsert (`ON CONFLICT`), creates stub traces (ADR 0008). See ADR 0003.
+  AC: sending the same batch twice creates no duplicates. Observation before its trace works. Shutdown drains the queue.
 - [ ] **#7 `feat(server): trace aggregates`**: TotalInputTokens/TotalOutputTokens/TotalCost/HasError/DurationMs are kept up to date as observations arrive.
   AC: totals are correct even when observations arrive before or after their trace.
 - [ ] **#8 `docs(server): OpenAPI + Scalar for the ingestion contract`**

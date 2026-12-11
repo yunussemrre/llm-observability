@@ -17,6 +17,9 @@ internal static class ServerConstants
     /// </summary>
     public const string MigrateOnStartupKey = "Database:MigrateOnStartup";
 
+    /// <summary>Config key for the ingestion queue size (items). Env var: <c>Ingestion__QueueCapacity</c>.</summary>
+    public const string IngestionQueueCapacityKey = "Ingestion:QueueCapacity";
+
     /// <summary>
     /// Every API key starts with this, so leaked keys are easy to recognize (and to detect with secret scanners).
     /// </summary>
