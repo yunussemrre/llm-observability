@@ -53,9 +53,38 @@ internal sealed class IngestionWriter(AppDbContext db, ILogger<IngestionWriter> 
             }
         }
 
+        // 4) Totals of every touched trace, recomputed from its observations (ADR 0010).
+        if (traceIds.Count > 0)
+        {
+            await RecomputeTotalsAsync([.. traceIds], ct);
+        }
+
         await transaction.CommitAsync(ct);
         return new IngestionWriteResult(items.Count - skipped, skipped);
     }
+
+    /// <summary>
+    /// Recomputes instead of adding the new values: a re-sent observation would be counted twice by
+    /// "total += x", but a SUM over the stored rows is always right, whatever the order or repetition.
+    /// </summary>
+    private Task<int> RecomputeTotalsAsync(Guid[] traceIds, CancellationToken ct) => db.Database.ExecuteSqlAsync(
+        $"""
+        UPDATE traces AS t SET
+            total_input_tokens = s.input_tokens, total_output_tokens = s.output_tokens,
+            total_cost = s.cost, has_error = s.has_error
+        FROM (
+            SELECT trace_id,
+                   COALESCE(SUM(input_tokens), 0) AS input_tokens,
+                   COALESCE(SUM(output_tokens), 0) AS output_tokens,
+                   COALESCE(SUM(cost), 0) AS cost,
+                   BOOL_OR(status = {ObservationStatus.Error.ToString()}) AS has_error
+            FROM observations
+            WHERE trace_id = ANY({traceIds})
+            GROUP BY trace_id
+        ) AS s
+        WHERE t.id = s.trace_id
+        """,
+        ct);
 
     /// <summary>
     /// Insert or update. The WHERE on the conflict branch means: never touch a trace of another project.

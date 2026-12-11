@@ -126,6 +126,67 @@ public sealed class IngestionWriterTests(PostgresFixture postgres)
         Assert.Contains("\"content\": \"hi\"", stored.Input, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Trace_totals_sum_all_observations_whatever_the_arrival_order()
+    {
+        var (connectionString, projectId, _) = await CreateDatabaseAsync();
+        var trace = NewTrace(projectId);
+
+        // Observation first (stub trace), then the trace, then a second observation in a later group.
+        await WriteAsync(connectionString, [new ObservationIngestionItem(NewObservation(projectId, trace.Id))]);
+        await WriteAsync(connectionString, [new TraceIngestionItem(trace)]);
+        await WriteAsync(connectionString, [new ObservationIngestionItem(NewObservation(projectId, trace.Id))]);
+
+        var stored = await ReadTraceAsync(connectionString);
+        Assert.Equal(20, stored.TotalInputTokens);
+        Assert.Equal(40, stored.TotalOutputTokens);
+        Assert.Equal(0.0002m, stored.TotalCost);
+        Assert.False(stored.HasError);
+    }
+
+    [Fact]
+    public async Task Resending_an_observation_does_not_double_the_totals()
+    {
+        var (connectionString, projectId, _) = await CreateDatabaseAsync();
+        var trace = NewTrace(projectId);
+        IngestionItem[] items = [new TraceIngestionItem(trace), new ObservationIngestionItem(NewObservation(projectId, trace.Id))];
+
+        await WriteAsync(connectionString, items);
+        await WriteAsync(connectionString, items);
+
+        var stored = await ReadTraceAsync(connectionString);
+        Assert.Equal(10, stored.TotalInputTokens);
+        Assert.Equal(20, stored.TotalOutputTokens);
+        Assert.Equal(0.0001m, stored.TotalCost);
+    }
+
+    [Fact]
+    public async Task One_failed_observation_marks_the_trace_as_failed_and_a_fix_clears_it()
+    {
+        var (connectionString, projectId, _) = await CreateDatabaseAsync();
+        var trace = NewTrace(projectId);
+        var failed = NewObservation(projectId, trace.Id);
+        failed.Status = ObservationStatus.Error;
+        failed.InputTokens = null;
+        failed.Cost = null;
+
+        await WriteAsync(connectionString, [
+            new TraceIngestionItem(trace),
+            new ObservationIngestionItem(NewObservation(projectId, trace.Id)),
+            new ObservationIngestionItem(failed),
+        ]);
+        var afterError = await ReadTraceAsync(connectionString);
+
+        failed.Status = ObservationStatus.Success; // the SDK re-sends the same id with a new status
+        await WriteAsync(connectionString, [new ObservationIngestionItem(failed)]);
+        var afterFix = await ReadTraceAsync(connectionString);
+
+        Assert.True(afterError.HasError);
+        Assert.Equal(10, afterError.TotalInputTokens); // null tokens/cost count as 0
+        Assert.Equal(0.0001m, afterError.TotalCost);
+        Assert.False(afterFix.HasError);
+    }
+
     internal static Trace NewTrace(Guid projectId, Guid? id = null) => new()
     {
         Id = id ?? Guid.CreateVersion7(),
@@ -153,6 +214,12 @@ public sealed class IngestionWriterTests(PostgresFixture postgres)
     {
         await using var db = PostgresFixture.CreateContext(connectionString);
         return await new IngestionWriter(db, NullLogger<IngestionWriter>.Instance).WriteAsync(items, Ct);
+    }
+
+    private async Task<Trace> ReadTraceAsync(string connectionString)
+    {
+        await using var db = PostgresFixture.CreateContext(connectionString);
+        return await db.Traces.AsNoTracking().SingleAsync(Ct);
     }
 
     private async Task<(string ConnectionString, Guid ProjectId, Guid OtherProjectId)> CreateDatabaseAsync()

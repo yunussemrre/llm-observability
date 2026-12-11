@@ -20,7 +20,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: 202 + `{ accepted, rejected[] }`, with tests for every error case.
 - [x] **#6 `feat(server): Channel-based ingestion worker`**: `BackgroundService` that reads `IngestionQueue`, writes in batches with idempotent upsert (`ON CONFLICT`), creates stub traces (ADR 0008). See ADR 0003.
   AC: sending the same batch twice creates no duplicates. Observation before its trace works. Shutdown drains the queue.
-- [ ] **#7 `feat(server): trace aggregates`**: TotalInputTokens/TotalOutputTokens/TotalCost/HasError/DurationMs are kept up to date as observations arrive.
+- [x] **#7 `feat(server): trace aggregates`**: TotalInputTokens/TotalOutputTokens/TotalCost/HasError are recomputed from the stored observations after every write (DurationMs comes from the trace item). See ADR 0010.
   AC: totals are correct even when observations arrive before or after their trace.
 - [ ] **#8 `docs(server): OpenAPI + Scalar for the ingestion contract`**
   AC: `/scalar` shows the ingest endpoint with request/response schemas.
