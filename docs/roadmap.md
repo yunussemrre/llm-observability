@@ -32,7 +32,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: missing endpoint or API key → clear validation error at startup.
 - [x] **#11 `feat(sdk): ObservabilityChatClient for GetResponseAsync`**: latency, usage, model, provider, errors, `CaptureContent` switch. Writes to a bounded drop-oldest `TelemetryQueue`; each call gets its own trace until #13.
   AC: the user's exceptions are rethrown unchanged. SDK-internal errors are logged and swallowed.
-- [ ] **#12 `feat(sdk): streaming support`**: usage is collected when the stream completes.
+- [x] **#12 `feat(sdk): streaming support`**: updates pass through immediately. The call is recorded once when the stream ends: completed, failed or cancelled (error, partial output kept), or stopped early by the app (success, partial output). Usage and model come from the combined updates.
   AC: tested with a fake streaming client. Early cancellation still records an observation.
 - [ ] **#13 `feat(sdk): ILlmTracer and AsyncLocal trace context`**: an automatic trace is created when none is open. See ADR 0006.
   AC: calls inside a scope share one trace. Concurrent requests don't mix traces.
@@ -83,6 +83,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Activity/OpenTelemetry bridge for the SDK (with OTLP ingestion, Phase 3).
 - Data retention / cleanup of old traces.
 - Multi-targeting the SDK to older .NET versions, if users ask (ADR 0007).
+- Time to first token for streaming calls (needs a new observation field on the server and in the dashboard).
 - `NuGet.config` with package source mapping (supply-chain hardening).
 - **First project + API key before the settings UI (#26):** the sample app (#16) needs a real key earlier. Options: a dev-only bootstrap (create a default project + print a key on first start), or build the project/key endpoints earlier. Decide before #16.
 - Cache API key lookups in memory (short TTL) if the per-request DB lookup ever shows up in profiles. Trade-off: a revoked key keeps working until the cache entry expires.

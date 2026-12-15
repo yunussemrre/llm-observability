@@ -8,13 +8,26 @@ internal sealed class FakeChatClient(
 {
     public ChatClientMetadata Metadata { get; init; } = new("fake-provider", defaultModelId: "fake-default-model");
 
+    /// <summary>Answers streaming calls; when not set, streaming calls throw <see cref="NotSupportedException"/>.</summary>
+    public Func<IEnumerable<ChatMessage>, ChatOptions?, CancellationToken, IAsyncEnumerable<ChatResponseUpdate>>? StreamingHandler { get; init; }
+
+    /// <summary>A client for streaming tests: the given handler answers streaming calls only.</summary>
+    public static FakeChatClient Streaming(
+        Func<IEnumerable<ChatMessage>, ChatOptions?, CancellationToken, IAsyncEnumerable<ChatResponseUpdate>> streamingHandler) =>
+        new((_, _, _) => throw new NotSupportedException("This fake only streams."))
+        {
+            StreamingHandler = streamingHandler,
+        };
+
     public Task<ChatResponse> GetResponseAsync(
         IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
         handler(messages, options, cancellationToken);
 
     public IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
         IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default) =>
-        throw new NotSupportedException("Streaming is tested in #12.");
+        StreamingHandler is null
+            ? throw new NotSupportedException("No streaming handler was set.")
+            : StreamingHandler(messages, options, cancellationToken);
 
     public object? GetService(Type serviceType, object? serviceKey = null) =>
         serviceKey is null && serviceType == typeof(ChatClientMetadata) ? Metadata : null;

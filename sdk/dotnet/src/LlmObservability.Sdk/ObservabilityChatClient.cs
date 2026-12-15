@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using LlmObservability.Sdk.Export;
 using Microsoft.Extensions.AI;
@@ -46,16 +47,86 @@ internal sealed class ObservabilityChatClient(
         return response;
     }
 
+    /// <summary>
+    /// Passes every update to the app as soon as it arrives and records the call once, when the stream ends:
+    /// completed (success), failed (error, with the partial output), cancelled (error) or stopped early by the app
+    /// (success, with the partial output). A stream that is never enumerated makes no call and is not recorded.
+    /// </summary>
+    public override async IAsyncEnumerable<ChatResponseUpdate> GetStreamingResponseAsync(
+        IEnumerable<ChatMessage> messages,
+        ChatOptions? options = null,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        var messageList = messages as IReadOnlyList<ChatMessage> ?? [.. messages];
+        var startTime = timeProvider.GetUtcNow();
+        var startTimestamp = timeProvider.GetTimestamp();
+        var updates = new List<ChatResponseUpdate>();
+        IAsyncEnumerator<ChatResponseUpdate>? enumerator = null;
+        Exception? error = null;
+
+        // `yield return` is not allowed inside try/catch, so the enumerator is driven by hand:
+        // only the calls into the inner client are inside try/catch; the yield sits in try/finally.
+        try
+        {
+            while (true)
+            {
+                ChatResponseUpdate update;
+                try
+                {
+                    enumerator ??= base.GetStreamingResponseAsync(messageList, options, cancellationToken)
+                        .GetAsyncEnumerator(cancellationToken);
+                    if (!await enumerator.MoveNextAsync().ConfigureAwait(false))
+                    {
+                        break;
+                    }
+
+                    update = enumerator.Current;
+                }
+                catch (Exception ex)
+                {
+                    error = ex;
+                    throw; // the app sees exactly the exception it would have seen without the SDK
+                }
+
+                updates.Add(update);
+                yield return update;
+            }
+        }
+        finally
+        {
+            // Runs on completion, on error and when the app stops enumerating early (break / dispose).
+            try
+            {
+                if (enumerator is not null)
+                {
+                    await enumerator.DisposeAsync().ConfigureAwait(false);
+                }
+            }
+            finally
+            {
+                Record(messageList, options, startTime, startTimestamp, response: null, error, updates);
+            }
+        }
+    }
+
     private void Record(
         IReadOnlyList<ChatMessage> messages,
         ChatOptions? chatOptions,
         DateTimeOffset startTime,
         long startTimestamp,
         ChatResponse? response,
-        Exception? error)
+        Exception? error,
+        IReadOnlyList<ChatResponseUpdate>? streamedUpdates = null)
     {
         try
         {
+            // A stream is recorded like a normal call: its updates are combined into one response
+            // (text joined, model and usage taken from whichever update carried them).
+            if (response is null && streamedUpdates is { Count: > 0 })
+            {
+                response = streamedUpdates.ToChatResponse();
+            }
+
             var endTime = startTime + timeProvider.GetElapsedTime(startTimestamp);
             var metadata = InnerClient.GetService<ChatClientMetadata>();
             var traceId = Guid.CreateVersion7();
