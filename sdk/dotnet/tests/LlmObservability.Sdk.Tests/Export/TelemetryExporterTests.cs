@@ -97,6 +97,18 @@ public sealed class TelemetryExporterTests : IDisposable
     }
 
     [Fact]
+    public async Task Items_are_flushed_even_if_the_send_loop_never_ran()
+    {
+        // What happens when the host stops before BackgroundService's Task.Run starts ExecuteAsync.
+        var setup = Create();
+        Enqueue(setup.Queue, 120);
+
+        await setup.Exporter.StopAsync(Ct);
+
+        Assert.Equal(120, setup.Http.Requests.Sum(r => r.BatchCount));
+    }
+
+    [Fact]
     public async Task Exporter_sends_a_partial_batch_when_the_flush_interval_passes()
     {
         var setup = Create();

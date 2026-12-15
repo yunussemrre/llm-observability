@@ -40,9 +40,17 @@ internal sealed class TelemetryExporter(
 #pragma warning restore CA1031
         {
             logger.LogError(ex, "The LLM observability exporter stopped unexpectedly; recorded calls are no longer sent.");
-            return;
         }
+    }
 
+    /// <summary>
+    /// Stops the loop, then sends what is still queued. The flush lives here, not at the end of
+    /// <see cref="ExecuteAsync"/>: if the host stops right after starting, <see cref="ExecuteAsync"/> may never run
+    /// (BackgroundService starts it with Task.Run, which skips work whose token is already cancelled).
+    /// </summary>
+    public override async Task StopAsync(CancellationToken cancellationToken)
+    {
+        await base.StopAsync(cancellationToken).ConfigureAwait(false);
         await FlushAsync().ConfigureAwait(false);
     }
 
