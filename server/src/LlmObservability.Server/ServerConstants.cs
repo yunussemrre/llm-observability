@@ -8,6 +8,9 @@ internal static class ServerConstants
 {
     public const string ServiceName = "llm-observability-server";
 
+    /// <summary>Human-readable product name (same as <c>ProductDisplayName</c> in Directory.Build.props).</summary>
+    public const string DisplayName = "LLM Observability";
+
     /// <summary>Name under <c>ConnectionStrings</c>, e.g. env var <c>ConnectionStrings__Postgres</c>.</summary>
     public const string ConnectionStringName = "Postgres";
 

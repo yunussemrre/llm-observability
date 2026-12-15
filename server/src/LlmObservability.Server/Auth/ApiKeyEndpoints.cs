@@ -14,7 +14,12 @@ internal static class ApiKeyEndpoints
                 ProjectId: user.GetProjectId(),
                 ApiKeyId: user.GetApiKeyId(),
                 KeyPrefix: user.FindFirstValue(ApiKeyClaimTypes.KeyPrefix)!))
-            .RequireAuthorization(ApiKeyAuthenticationDefaults.Policy);
+            .RequireAuthorization(ApiKeyAuthenticationDefaults.Policy)
+            .WithTags("Auth")
+            .WithSummary("Check an API key")
+            .WithDescription("Returns the project the key belongs to. Useful to verify SDK configuration.")
+            .Produces<ApiKeyInfoResponse>()
+            .Produces(StatusCodes.Status401Unauthorized);
 
         return app;
     }

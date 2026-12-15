@@ -22,7 +22,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: sending the same batch twice creates no duplicates. Observation before its trace works. Shutdown drains the queue.
 - [x] **#7 `feat(server): trace aggregates`**: TotalInputTokens/TotalOutputTokens/TotalCost/HasError are recomputed from the stored observations after every write (DurationMs comes from the trace item). See ADR 0010.
   AC: totals are correct even when observations arrive before or after their trace.
-- [ ] **#8 `docs(server): OpenAPI + Scalar for the ingestion contract`**
+- [x] **#8 `docs(server): OpenAPI + Scalar for the ingestion contract`**: `/openapi/v1.json` and `/scalar`, `x-api-key` security scheme, batch items as a `type`-discriminated union.
   AC: `/scalar` shows the ingest endpoint with request/response schemas.
 - [ ] **#9 `feat(server): admin cookie authentication`**: env admin, `POST /api/v1/auth/login|logout`, `GET /api/v1/auth/me`. See ADR 0005.
   AC: query endpoints without a cookie → 401. Wrong password → 401. Login attempts are rate-limited.
@@ -88,5 +88,6 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Cache API key lookups in memory (short TTL) if the per-request DB lookup ever shows up in profiles. Trade-off: a revoked key keeps working until the cache entry expires.
 - Return RFC 7807 ProblemDetails bodies for 401/4xx responses (consider together with ingestion errors in #5).
 - `/health` should also check the database (e.g. ASP.NET Core health checks with a DbContext check). Today it returns "ok" even when Postgres is down.
+- Config switch to turn off `/openapi` and `/scalar` (they are on in every environment today), if self-hosters ask for it.
 - Faster ingestion writes: today each item is one `INSERT ... ON CONFLICT` inside one transaction per group. If profiles show it, batch them (`NpgsqlBatch`, or `COPY` into a temp table + one upsert).
 - Rename price columns to `input_price_per_1m` / `output_price_per_1m` (snake_case currently produces `..._per1m`). Consider in #23.

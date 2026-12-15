@@ -9,14 +9,27 @@ internal static class IngestionEndpoints
     public static IEndpointRouteBuilder MapIngestionEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/api/v1/ingest", IngestAsync)
-            .RequireAuthorization(ApiKeyAuthenticationDefaults.Policy);
+            .RequireAuthorization(ApiKeyAuthenticationDefaults.Policy)
+            .WithTags("Ingestion")
+            .WithSummary("Send a batch of traces and observations")
+            .WithDescription(
+                "Items are validated one by one: valid items are accepted, invalid ones are listed in `rejected` " +
+                "and should not be resent. Accepted items are stored asynchronously; resending a batch is safe " +
+                "(ids are client-generated and writes are idempotent).")
+            // The handler reads the body itself, so the schema has to be declared here.
+            .Accepts<IngestionRequestDto>("application/json")
+            .Produces<IngestionResponse>(StatusCodes.Status202Accepted)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status413PayloadTooLarge)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         return app;
     }
 
     /// <summary>
     /// Validates the batch item by item, queues the valid ones and returns 202 right away (ADR 0003).
-    /// The database write happens later in the background worker (#6).
+    /// The database write happens later in <see cref="IngestionWorker"/>.
     /// </summary>
     private static async Task<IResult> IngestAsync(
         HttpRequest request,

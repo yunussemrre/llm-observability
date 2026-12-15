@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using LlmObservability.Server.Domain;
 
 namespace LlmObservability.Server.Ingestion;
@@ -8,7 +9,35 @@ namespace LlmObservability.Server.Ingestion;
 // per-item reason instead of failing the whole request inside the JSON serializer.
 // Times are strings so the validator can insist on an explicit UTC offset.
 
-internal sealed class TraceItemDto
+/// <summary>
+/// Body of <c>POST /api/v1/ingest</c>. The endpoint parses items one by one itself (so one bad item
+/// doesn't fail the batch); this type describes the contract in the OpenAPI document.
+/// </summary>
+internal sealed class IngestionRequestDto
+{
+    /// <summary>Which SDK sent the batch (optional, for diagnostics).</summary>
+    public SdkInfoDto? Sdk { get; init; }
+
+    /// <summary>1 to 500 traces and observations, in any order.</summary>
+    public required IReadOnlyList<BatchItemDto> Batch { get; init; }
+}
+
+internal sealed class SdkInfoDto
+{
+    /// <summary>e.g. "dotnet".</summary>
+    public string? Name { get; init; }
+
+    public string? Version { get; init; }
+}
+
+/// <summary>One batch item. The <c>type</c> field says whether it is a trace or an observation.</summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(TraceItemDto), "trace")]
+[JsonDerivedType(typeof(ObservationItemDto), "observation")]
+internal abstract class BatchItemDto;
+
+/// <summary>A unit of work (e.g. one user request). Times need an explicit UTC offset, e.g. <c>2026-12-09T09:00:00Z</c>.</summary>
+internal sealed class TraceItemDto : BatchItemDto
 {
     public Guid? Id { get; init; }
 
@@ -27,7 +56,8 @@ internal sealed class TraceItemDto
     public JsonElement? Metadata { get; init; }
 }
 
-internal sealed class ObservationItemDto
+/// <summary>One step inside a trace, usually an LLM call. May arrive before its trace.</summary>
+internal sealed class ObservationItemDto : BatchItemDto
 {
     public Guid? Id { get; init; }
 
