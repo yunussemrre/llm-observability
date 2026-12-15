@@ -41,7 +41,30 @@ Every call through this client is recorded: model, provider, token usage, latenc
 
 Streaming calls (`GetStreamingResponseAsync`) are recorded too. Each update reaches your code as soon as it arrives; the call is recorded once, when the stream ends. If you stop reading early, what was received so far is recorded as a successful call (token usage is usually missing, because providers send it with the last update).
 
-Guarantees:
+## Group calls into a trace
+
+By default every call gets its own trace. To see several calls as one unit of work (e.g. one support reply), open a trace with `ILlmTracer` (registered by `AddLlmObservability`):
+
+```csharp
+public sealed class SupportService(IChatClient chat, ILlmTracer tracer)
+{
+    public async Task<string> ReplyAsync(string userId, string question)
+    {
+        using var trace = tracer.StartTrace("support-reply", userId: userId, tags: ["support"]);
+        var draft = await chat.GetResponseAsync(question);            // recorded under "support-reply"
+        var final = await chat.GetResponseAsync($"Polish: {draft}");  // same trace
+        return final.Text;
+    }
+}
+```
+
+- The trace follows the async flow (`AsyncLocal`): tasks started inside it share it, concurrent requests with their own traces don't mix.
+- Disposing the trace ends it and queues it for sending. A trace opened inside another one takes over until it is disposed.
+- `trace.Id` can go into your own logs to find the trace in the dashboard.
+- Optional: `sessionId`, `tags` (up to 50) and `metadata` (stored as JSON). Values over the server limits are cut.
+
+## Guarantees
+
 - **Your call is never changed.** Results pass through untouched; if the model call fails, you get exactly the same exception.
 - **SDK problems stay inside the SDK.** They are logged (category `LlmObservability.Sdk`) and never thrown into your code.
 - **Bounded memory.** Recorded calls wait in an in-memory queue of `MaxQueueSize` items; when it is full, the oldest are dropped and a warning is logged.

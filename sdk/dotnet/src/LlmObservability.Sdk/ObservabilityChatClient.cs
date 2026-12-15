@@ -29,8 +29,7 @@ internal sealed class ObservabilityChatClient(
     {
         // Enumerate once: the messages are both sent and (optionally) recorded.
         var messageList = messages as IReadOnlyList<ChatMessage> ?? [.. messages];
-        var startTime = timeProvider.GetUtcNow();
-        var startTimestamp = timeProvider.GetTimestamp();
+        var start = StartCall();
 
         ChatResponse response;
         try
@@ -39,11 +38,11 @@ internal sealed class ObservabilityChatClient(
         }
         catch (Exception ex)
         {
-            Record(messageList, options, startTime, startTimestamp, response: null, ex);
+            Record(messageList, options, start, response: null, ex);
             throw; // the app sees exactly the exception it would have seen without the SDK
         }
 
-        Record(messageList, options, startTime, startTimestamp, response, error: null);
+        Record(messageList, options, start, response, error: null);
         return response;
     }
 
@@ -58,8 +57,7 @@ internal sealed class ObservabilityChatClient(
         [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         var messageList = messages as IReadOnlyList<ChatMessage> ?? [.. messages];
-        var startTime = timeProvider.GetUtcNow();
-        var startTimestamp = timeProvider.GetTimestamp();
+        var start = StartCall();
         var updates = new List<ChatResponseUpdate>();
         IAsyncEnumerator<ChatResponseUpdate>? enumerator = null;
         Exception? error = null;
@@ -104,7 +102,7 @@ internal sealed class ObservabilityChatClient(
             }
             finally
             {
-                Record(messageList, options, startTime, startTimestamp, response: null, error, updates);
+                Record(messageList, options, start, response: null, error, updates);
             }
         }
     }
@@ -112,8 +110,7 @@ internal sealed class ObservabilityChatClient(
     private void Record(
         IReadOnlyList<ChatMessage> messages,
         ChatOptions? chatOptions,
-        DateTimeOffset startTime,
-        long startTimestamp,
+        CallStart start,
         ChatResponse? response,
         Exception? error,
         IReadOnlyList<ChatResponseUpdate>? streamedUpdates = null)
@@ -127,24 +124,35 @@ internal sealed class ObservabilityChatClient(
                 response = streamedUpdates.ToChatResponse();
             }
 
-            var endTime = startTime + timeProvider.GetElapsedTime(startTimestamp);
+            var endTime = start.Time + timeProvider.GetElapsedTime(start.Timestamp);
             var metadata = InnerClient.GetService<ChatClientMetadata>();
-            var traceId = Guid.CreateVersion7();
 
-            queue.Enqueue(new TraceItem
+            // Inside tracer.StartTrace(...) the call joins that trace (sent when the trace is disposed).
+            // Otherwise it gets its own automatic trace.
+            Guid traceId;
+            if (start.Trace is { } openTrace)
             {
-                Id = traceId,
-                Name = DefaultName,
-                StartTime = startTime,
-                EndTime = endTime,
-            });
+                traceId = openTrace.Id;
+            }
+            else
+            {
+                traceId = Guid.CreateVersion7();
+                queue.Enqueue(new TraceItem
+                {
+                    Id = traceId,
+                    Name = DefaultName,
+                    StartTime = start.Time,
+                    EndTime = endTime,
+                });
+            }
+
             queue.Enqueue(new ObservationItem
             {
                 Id = Guid.CreateVersion7(),
                 TraceId = traceId,
                 ObservationType = TelemetryContract.Generation,
                 Name = DefaultName,
-                StartTime = startTime,
+                StartTime = start.Time,
                 EndTime = endTime,
                 Provider = TelemetryContract.Truncate(metadata?.ProviderName, TelemetryContract.MaxProviderLength),
                 Model = TelemetryContract.Truncate(
@@ -210,6 +218,12 @@ internal sealed class ObservabilityChatClient(
             }
         }
     }
+
+    /// <summary>Taken when the call starts, so a stream that ends later still belongs to the right trace.</summary>
+    private CallStart StartCall() =>
+        new(timeProvider.GetUtcNow(), timeProvider.GetTimestamp(), LlmTraceContext.Current);
+
+    private readonly record struct CallStart(DateTimeOffset Time, long Timestamp, LlmTrace? Trace);
 
     private static string Describe(Exception error) => error is OperationCanceledException
         ? "The call was cancelled."

@@ -76,6 +76,10 @@ internal static class TelemetryContract
     public const string Error = "error";
 
     // Longer values would make the server reject the whole item, so they are cut before sending.
+    public const int MaxNameLength = 200;
+    public const int MaxUserOrSessionIdLength = 200;
+    public const int MaxTags = 50;
+    public const int MaxTagLength = 200;
     public const int MaxProviderLength = 100;
     public const int MaxModelLength = 200;
     public const int MaxErrorMessageLength = 10_000;

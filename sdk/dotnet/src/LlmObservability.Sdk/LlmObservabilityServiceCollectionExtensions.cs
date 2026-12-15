@@ -69,6 +69,10 @@ public static class LlmObservabilityServiceCollectionExtensions
             sp.GetRequiredService<IOptions<LlmObservabilityOptions>>().Value.MaxQueueSize,
             sp.GetService<ILogger<TelemetryQueue>>() ?? NullLogger<TelemetryQueue>.Instance,
             sp.GetRequiredService<TimeProvider>()));
+        services.TryAddSingleton<ILlmTracer>(sp => new LlmTracer(
+            sp.GetRequiredService<TelemetryQueue>(),
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetService<ILogger<LlmTracer>>() ?? NullLogger<LlmTracer>.Instance));
 
         // Checked when the host starts, so a misconfigured app fails immediately with a clear message.
         return services.AddOptions<LlmObservabilityOptions>().ValidateOnStart();

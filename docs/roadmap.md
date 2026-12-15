@@ -34,7 +34,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: the user's exceptions are rethrown unchanged. SDK-internal errors are logged and swallowed.
 - [x] **#12 `feat(sdk): streaming support`**: updates pass through immediately. The call is recorded once when the stream ends: completed, failed or cancelled (error, partial output kept), or stopped early by the app (success, partial output). Usage and model come from the combined updates.
   AC: tested with a fake streaming client. Early cancellation still records an observation.
-- [ ] **#13 `feat(sdk): ILlmTracer and AsyncLocal trace context`**: an automatic trace is created when none is open. See ADR 0006.
+- [x] **#13 `feat(sdk): ILlmTracer and AsyncLocal trace context`**: `tracer.StartTrace(name, userId, sessionId, tags, metadata)` groups calls; the trace is sent once on dispose. An automatic trace is created when none is open. See ADR 0006.
   AC: calls inside a scope share one trace. Concurrent requests don't mix traces.
 - [ ] **#14 `feat(sdk): batching background exporter`**: bounded channel, 100 items / 2 s (configurable), drop-oldest + log, flush on shutdown.
   AC: tests with a fake HTTP handler for batching, flush and overflow.
@@ -83,6 +83,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Activity/OpenTelemetry bridge for the SDK (with OTLP ingestion, Phase 3).
 - Data retention / cleanup of old traces.
 - Multi-targeting the SDK to older .NET versions, if users ask (ADR 0007).
+- SDK spans inside a trace (`tracer.StartSpan(...)`, `ParentObservationId`) for nested steps such as retrieval or tool calls.
 - Time to first token for streaming calls (needs a new observation field on the server and in the dashboard).
 - `NuGet.config` with package source mapping (supply-chain hardening).
 - **First project + API key before the settings UI (#26):** the sample app (#16) needs a real key earlier. Options: a dev-only bootstrap (create a default project + print a key on first start), or build the project/key endpoints earlier. Decide before #16.
