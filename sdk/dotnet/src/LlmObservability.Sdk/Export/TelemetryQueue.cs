@@ -10,18 +10,15 @@ namespace LlmObservability.Sdk.Export;
 /// </summary>
 internal sealed class TelemetryQueue
 {
-    private static readonly TimeSpan DropWarningInterval = TimeSpan.FromSeconds(30);
-
     private readonly Channel<TelemetryItem> _channel;
     private readonly ILogger _logger;
-    private readonly TimeProvider _timeProvider;
+    private readonly LogThrottle _dropWarning;
     private long _dropped;
-    private long _lastWarningTimestamp;
 
     public TelemetryQueue(int capacity, ILogger<TelemetryQueue> logger, TimeProvider timeProvider)
     {
         _logger = logger;
-        _timeProvider = timeProvider;
+        _dropWarning = new LogThrottle(timeProvider, LogThrottle.DefaultInterval);
         _channel = Channel.CreateBounded<TelemetryItem>(
             new BoundedChannelOptions(capacity) { FullMode = BoundedChannelFullMode.DropOldest, SingleReader = true },
             itemDropped: _ => OnDropped());
@@ -39,10 +36,7 @@ internal sealed class TelemetryQueue
         var dropped = Interlocked.Increment(ref _dropped);
 
         // One warning per interval instead of one per item: a full queue would otherwise flood the app's logs.
-        var now = _timeProvider.GetTimestamp();
-        var last = Interlocked.Read(ref _lastWarningTimestamp);
-        if ((last == 0 || _timeProvider.GetElapsedTime(last, now) >= DropWarningInterval)
-            && Interlocked.CompareExchange(ref _lastWarningTimestamp, now, last) == last)
+        if (_dropWarning.ShouldLog())
         {
             _logger.LogWarning(
                 "LLM observability queue is full; dropped the oldest items ({Dropped} so far). Is the server reachable?",

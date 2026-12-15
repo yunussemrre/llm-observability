@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\LlmObservability.Server\LlmObservability.Server.csproj" />
+    <!-- End-to-end test: the real SDK talks to the real server, so the wire contract can't drift. -->
+    <ProjectReference Include="..\..\..\sdk\dotnet\src\LlmObservability.Sdk\LlmObservability.Sdk.csproj" />
   </ItemGroup>
 
 </Project>

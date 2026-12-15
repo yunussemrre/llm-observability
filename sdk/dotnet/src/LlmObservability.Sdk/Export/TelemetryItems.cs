@@ -68,12 +68,25 @@ internal sealed record ObservationItem : TelemetryItem
 
 internal sealed record UsageItem(long? InputTokens, long? OutputTokens);
 
+/// <summary>Body of <c>POST /api/v1/ingest</c>.</summary>
+internal sealed record IngestionRequest(SdkInfo Sdk, IReadOnlyList<TelemetryItem> Batch);
+
+internal sealed record SdkInfo(string Name, string Version);
+
+/// <summary>Body of the 202 response. Rejected items would fail again if resent, so they are logged and dropped.</summary>
+internal sealed record IngestionResponse(int Accepted, IReadOnlyList<RejectedItem>? Rejected);
+
+internal sealed record RejectedItem(int Index, string? Id, string Reason);
+
 /// <summary>Values and limits shared with the server's ingestion contract.</summary>
 internal static class TelemetryContract
 {
     public const string Generation = "generation";
     public const string Success = "success";
     public const string Error = "error";
+
+    /// <summary>Relative to the configured endpoint.</summary>
+    public const string IngestPath = "api/v1/ingest";
 
     // Longer values would make the server reject the whole item, so they are cut before sending.
     public const int MaxNameLength = 200;

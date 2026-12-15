@@ -2,6 +2,7 @@ using LlmObservability.Sdk;
 using LlmObservability.Sdk.Export;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
@@ -73,6 +74,21 @@ public static class LlmObservabilityServiceCollectionExtensions
             sp.GetRequiredService<TelemetryQueue>(),
             sp.GetRequiredService<TimeProvider>(),
             sp.GetService<ILogger<LlmTracer>>() ?? NullLogger<LlmTracer>.Instance));
+
+        // Sending: a named HttpClient (apps can add a proxy or handlers via AddHttpClient("LlmObservability"))
+        // and a hosted service that drains the queue in the background.
+        services.AddHttpClient(LlmObservabilityConstants.HttpClientName, (sp, client) => TelemetrySender.ConfigureHttpClient(
+            client, sp.GetRequiredService<IOptions<LlmObservabilityOptions>>().Value));
+        services.TryAddSingleton(sp => new TelemetrySender(
+            sp.GetRequiredService<IHttpClientFactory>(),
+            sp.GetService<ILogger<TelemetrySender>>() ?? NullLogger<TelemetrySender>.Instance,
+            sp.GetRequiredService<TimeProvider>()));
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, TelemetryExporter>(sp => new TelemetryExporter(
+            sp.GetRequiredService<TelemetryQueue>(),
+            sp.GetRequiredService<TelemetrySender>(),
+            sp.GetRequiredService<IOptions<LlmObservabilityOptions>>().Value,
+            sp.GetRequiredService<TimeProvider>(),
+            sp.GetService<ILogger<TelemetryExporter>>() ?? NullLogger<TelemetryExporter>.Instance)));
 
         // Checked when the host starts, so a misconfigured app fails immediately with a clear message.
         return services.AddOptions<LlmObservabilityOptions>().ValidateOnStart();

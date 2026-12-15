@@ -27,6 +27,9 @@
     <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
     <!-- ChatClientBuilder (for .UseLlmObservability()) lives here; apps using AddChatClient already have it. -->
     <PackageReference Include="Microsoft.Extensions.AI" />
+    <!-- The background exporter (BackgroundService) and its HttpClient (IHttpClientFactory). -->
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" />
+    <PackageReference Include="Microsoft.Extensions.Http" />
   </ItemGroup>
 
   <ItemGroup>

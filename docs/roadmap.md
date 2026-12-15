@@ -36,7 +36,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: tested with a fake streaming client. Early cancellation still records an observation.
 - [x] **#13 `feat(sdk): ILlmTracer and AsyncLocal trace context`**: `tracer.StartTrace(name, userId, sessionId, tags, metadata)` groups calls; the trace is sent once on dispose. An automatic trace is created when none is open. See ADR 0006.
   AC: calls inside a scope share one trace. Concurrent requests don't mix traces.
-- [ ] **#14 `feat(sdk): batching background exporter`**: bounded channel, 100 items / 2 s (configurable), drop-oldest + log, flush on shutdown.
+- [x] **#14 `feat(sdk): batching background exporter`**: `TelemetryExporter` (hosted service) sends 100 items / 2 s (configurable) through a named `HttpClient`, flushes on shutdown (5 s limit), splits batches on 413, logs failures and rejected items (throttled). End-to-end test: real SDK → real server → database.
   AC: tests with a fake HTTP handler for batching, flush and overflow.
 - [ ] **#15 `feat(sdk): retry with exponential backoff`**: limited retries. No retry on 4xx except 408/429.
   AC: the app keeps working when the server is down (test). No exceptions reach the caller.

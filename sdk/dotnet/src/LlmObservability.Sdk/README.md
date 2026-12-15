@@ -63,10 +63,23 @@ public sealed class SupportService(IChatClient chat, ILlmTracer tracer)
 - `trace.Id` can go into your own logs to find the trace in the dashboard.
 - Optional: `sessionId`, `tags` (up to 50) and `metadata` (stored as JSON). Values over the server limits are cut.
 
+## Sending
+
+A background service sends recorded calls to `POST {Endpoint}/api/v1/ingest` in batches: when `MaxBatchSize` items are waiting, or `FlushInterval` after the first one, whichever comes first. When the app stops, what is still queued is sent (for at most 5 seconds).
+
+- The app must run on the .NET generic host (ASP.NET Core, `Host.CreateApplicationBuilder`, worker services); that is what starts the background service.
+- If the server can't be reached or answers with an error, the batch is dropped and a warning is logged (at most once every 30 seconds). Retries come in a later version.
+- A batch over the server's size limit (HTTP 413) is split in half and resent; a single item that is still too big (usually a huge prompt) is dropped.
+- The SDK uses a named `HttpClient`. To add a proxy or a handler:
+
+```csharp
+builder.Services.AddHttpClient(LlmObservabilityConstants.HttpClientName)
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { Proxy = new WebProxy("http://proxy:8080") });
+```
+
 ## Guarantees
 
 - **Your call is never changed.** Results pass through untouched; if the model call fails, you get exactly the same exception.
 - **SDK problems stay inside the SDK.** They are logged (category `LlmObservability.Sdk`) and never thrown into your code.
 - **Bounded memory.** Recorded calls wait in an in-memory queue of `MaxQueueSize` items; when it is full, the oldest are dropped and a warning is logged.
-
-> Pre-release note: sending the queue to the server is being added (roadmap #13–#15).
+- **Shutdown is not held up.** Flushing on shutdown is limited to 5 seconds; the exporter never crashes your host.

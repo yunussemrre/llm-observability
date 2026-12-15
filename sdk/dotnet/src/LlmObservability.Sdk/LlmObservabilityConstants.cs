@@ -20,6 +20,12 @@ public static class LlmObservabilityConstants
     /// <summary>SDK name reported to the server in every ingestion batch.</summary>
     public const string SdkName = "dotnet";
 
+    /// <summary>
+    /// Name of the SDK's <see cref="System.Net.Http.HttpClient"/>. Use it to add a proxy or handlers:
+    /// <c>services.AddHttpClient(LlmObservabilityConstants.HttpClientName).ConfigurePrimaryHttpMessageHandler(...)</c>.
+    /// </summary>
+    public const string HttpClientName = "LlmObservability";
+
     /// <summary>Product token used in the User-Agent header.</summary>
     public const string UserAgentProduct = "llm-observability-dotnet";
 }
