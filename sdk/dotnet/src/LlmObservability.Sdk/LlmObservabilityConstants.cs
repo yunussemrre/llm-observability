@@ -11,6 +11,12 @@ public static class LlmObservabilityConstants
     /// <summary>HTTP header carrying the project API key on ingestion requests.</summary>
     public const string ApiKeyHeader = "x-api-key";
 
+    /// <summary>Every project API key issued by the server starts with this.</summary>
+    public const string ApiKeyPrefix = "llmobs_";
+
+    /// <summary>Most items the server accepts in one ingestion request.</summary>
+    public const int ServerMaxBatchSize = 500;
+
     /// <summary>SDK name reported to the server in every ingestion batch.</summary>
     public const string SdkName = "dotnet";
 

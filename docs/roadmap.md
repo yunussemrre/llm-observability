@@ -28,7 +28,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: query endpoints without a cookie → 401. Wrong password → 401. Login attempts are rate-limited.
 
 ## H2: SDK
-- [ ] **#10 `feat(sdk): options and DI registration (AddLlmObservability)`**
+- [x] **#10 `feat(sdk): options and DI registration (AddLlmObservability)`**: code and configuration-section overloads, all options validated at startup (missing/invalid endpoint or key, batch limits).
   AC: missing endpoint or API key → clear validation error at startup.
 - [ ] **#11 `feat(sdk): ObservabilityChatClient for GetResponseAsync`**: latency, usage, model, provider, errors, `CaptureContent` switch.
   AC: the user's exceptions are rethrown unchanged. SDK-internal errors are logged and swallowed.

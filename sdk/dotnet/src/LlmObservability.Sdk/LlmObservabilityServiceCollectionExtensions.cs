@@ -1,0 +1,68 @@
+using LlmObservability.Sdk;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Options;
+
+// Same namespace as AddLogging/AddHttpClient, so no extra using is needed in Program.cs.
+namespace Microsoft.Extensions.DependencyInjection;
+
+/// <summary>Registers the LLM Observability SDK.</summary>
+public static class LlmObservabilityServiceCollectionExtensions
+{
+    /// <summary>
+    /// Adds the SDK and configures it in code.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// builder.Services.AddLlmObservability(o =>
+    /// {
+    ///     o.Endpoint = new Uri("http://localhost:5080");
+    ///     o.ApiKey = builder.Configuration["LlmObservability:ApiKey"];
+    /// });
+    /// </code>
+    /// </example>
+    /// <param name="services">The application's services.</param>
+    /// <param name="configure">Sets the options. Endpoint and ApiKey are required.</param>
+    /// <returns>The same <paramref name="services"/>, for chaining.</returns>
+    public static IServiceCollection AddLlmObservability(
+        this IServiceCollection services, Action<LlmObservabilityOptions> configure)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configure);
+
+        AddCore(services).Configure(configure);
+        return services;
+    }
+
+    /// <summary>
+    /// Adds the SDK and binds its options from a configuration section.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// // appsettings.json: "LlmObservability": { "Endpoint": "http://localhost:5080" }
+    /// // API key from user-secrets or the env var LlmObservability__ApiKey
+    /// builder.Services.AddLlmObservability(builder.Configuration.GetSection("LlmObservability"));
+    /// </code>
+    /// </example>
+    /// <param name="services">The application's services.</param>
+    /// <param name="configuration">The section holding the options (usually <c>LlmObservability</c>).</param>
+    /// <returns>The same <paramref name="services"/>, for chaining.</returns>
+    public static IServiceCollection AddLlmObservability(this IServiceCollection services, IConfiguration configuration)
+    {
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
+        AddCore(services).Bind(configuration);
+        return services;
+    }
+
+    private static OptionsBuilder<LlmObservabilityOptions> AddCore(IServiceCollection services)
+    {
+        // TryAdd: calling AddLlmObservability twice doesn't register things twice.
+        services.TryAddEnumerable(
+            ServiceDescriptor.Singleton<IValidateOptions<LlmObservabilityOptions>, LlmObservabilityOptionsValidator>());
+
+        // Checked when the host starts, so a misconfigured app fails immediately with a clear message.
+        return services.AddOptions<LlmObservabilityOptions>().ValidateOnStart();
+    }
+}
