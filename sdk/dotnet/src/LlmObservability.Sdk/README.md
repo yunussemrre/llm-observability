@@ -30,4 +30,18 @@ builder.Services.AddLlmObservability(builder.Configuration.GetSection("LlmObserv
 
 Options are validated when the app starts: a missing or invalid `Endpoint`/`ApiKey` stops the app with a clear error.
 
-Connecting an `IChatClient` (`.UseLlmObservability()`) is documented before the first release (v0.1.0).
+## Record your chat client
+
+```csharp
+builder.Services.AddChatClient(sp => openAiClient.GetChatClient("gpt-4o-mini").AsIChatClient())
+    .UseLlmObservability();
+```
+
+Every call through this client is recorded: model, provider, token usage, latency, generation settings (temperature, max tokens, …), errors and, unless `CaptureContent` is `false`, the prompt and the response.
+
+Guarantees:
+- **Your call is never changed.** Results pass through untouched; if the model call fails, you get exactly the same exception.
+- **SDK problems stay inside the SDK.** They are logged (category `LlmObservability.Sdk`) and never thrown into your code.
+- **Bounded memory.** Recorded calls wait in an in-memory queue of `MaxQueueSize` items; when it is full, the oldest are dropped and a warning is logged.
+
+> Pre-release note: sending the queue to the server and streaming support are being added (roadmap #12–#15).

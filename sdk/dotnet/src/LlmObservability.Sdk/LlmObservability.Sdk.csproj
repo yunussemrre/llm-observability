@@ -24,6 +24,9 @@
   <!-- Keep dependencies minimal: each one becomes a dependency of every app that installs the SDK. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
+    <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
+    <!-- ChatClientBuilder (for .UseLlmObservability()) lives here; apps using AddChatClient already have it. -->
+    <PackageReference Include="Microsoft.Extensions.AI" />
   </ItemGroup>
 
   <ItemGroup>

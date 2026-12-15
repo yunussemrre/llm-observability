@@ -1,6 +1,9 @@
 using LlmObservability.Sdk;
+using LlmObservability.Sdk.Export;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 // Same namespace as AddLogging/AddHttpClient, so no extra using is needed in Program.cs.
@@ -61,6 +64,11 @@ public static class LlmObservabilityServiceCollectionExtensions
         // TryAdd: calling AddLlmObservability twice doesn't register things twice.
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<IValidateOptions<LlmObservabilityOptions>, LlmObservabilityOptionsValidator>());
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton(sp => new TelemetryQueue(
+            sp.GetRequiredService<IOptions<LlmObservabilityOptions>>().Value.MaxQueueSize,
+            sp.GetService<ILogger<TelemetryQueue>>() ?? NullLogger<TelemetryQueue>.Instance,
+            sp.GetRequiredService<TimeProvider>()));
 
         // Checked when the host starts, so a misconfigured app fails immediately with a clear message.
         return services.AddOptions<LlmObservabilityOptions>().ValidateOnStart();

@@ -30,7 +30,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 ## H2: SDK
 - [x] **#10 `feat(sdk): options and DI registration (AddLlmObservability)`**: code and configuration-section overloads, all options validated at startup (missing/invalid endpoint or key, batch limits).
   AC: missing endpoint or API key → clear validation error at startup.
-- [ ] **#11 `feat(sdk): ObservabilityChatClient for GetResponseAsync`**: latency, usage, model, provider, errors, `CaptureContent` switch.
+- [x] **#11 `feat(sdk): ObservabilityChatClient for GetResponseAsync`**: latency, usage, model, provider, errors, `CaptureContent` switch. Writes to a bounded drop-oldest `TelemetryQueue`; each call gets its own trace until #13.
   AC: the user's exceptions are rethrown unchanged. SDK-internal errors are logged and swallowed.
 - [ ] **#12 `feat(sdk): streaming support`**: usage is collected when the stream completes.
   AC: tested with a fake streaming client. Early cancellation still records an observation.
