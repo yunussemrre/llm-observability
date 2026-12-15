@@ -18,7 +18,16 @@ Alternatives:
 - *Static admin token pasted into the UI:* no login screen, but the token ends up in browser storage and is easy to leak.
 - *OIDC / full identity:* the right choice for teams, but heavy for the MVP. Possible later.
 
+## Implementation notes (roadmap #9)
+- Config section `Admin` (`Admin:Username`, `Admin:Password`; env vars `Admin__Username` / `Admin__Password`, user-secrets in development). The self-host compose file maps `ADMIN_USERNAME` / `ADMIN_PASSWORD` from `deploy/.env` onto them. The server **refuses to start** when either is missing, and logs a warning while the example password `change-me` is in use.
+- Credentials are compared as SHA-256 hashes with `CryptographicOperations.FixedTimeEquals`, username and password both always checked. Wrong username and wrong password get the same 401.
+- Cookie `llmobs_session`: `HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS (`SameAsRequest`), persistent, 7 days sliding. Unauthenticated API calls get 401/403, never a redirect. `SameSite=Lax` is the CSRF protection, so no antiforgery tokens.
+- Login is limited to 5 attempts per client IP per minute (built-in ASP.NET Core rate limiter, fixed window), then 429 with `Retry-After`.
+- Endpoints for the dashboard use the `Admin` policy (cookie scheme only); SDK endpoints use the `ApiKey` policy. Neither credential opens the other's endpoints.
+
 ## Consequences
 - Safe default for self-hosting with minimal setup: two env vars.
 - No user management, password reset or roles. Changing the password means changing the env var and restarting.
 - The dashboard must be served through the Next.js proxy (or the same origin) for the cookie to work.
+- Behind the proxy every login comes from the proxy's IP, so the rate limit is effectively global until forwarded headers are configured. Acceptable for a single admin.
+- The cookie is encrypted with ASP.NET Core Data Protection keys. Without persisted keys a restart (e.g. a new container) signs the admin out.

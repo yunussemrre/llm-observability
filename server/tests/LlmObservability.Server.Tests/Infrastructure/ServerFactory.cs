@@ -21,6 +21,11 @@ public sealed class ServerFactory(
     bool runIngestionWorker = true)
     : WebApplicationFactory<Program>
 {
+    /// <summary>Admin credentials every test server starts with (override through <c>settings</c>).</summary>
+    public const string AdminUsername = "admin";
+
+    public const string AdminPassword = "test-password";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.ConfigureAppConfiguration(config =>
@@ -29,6 +34,8 @@ public sealed class ServerFactory(
             var values = new Dictionary<string, string?>
             {
                 [ServerConstants.MigrateOnStartupKey] = migrateOnStartup.ToString(),
+                ["Admin:Username"] = AdminUsername,
+                ["Admin:Password"] = AdminPassword,
             };
             if (connectionString is not null)
             {

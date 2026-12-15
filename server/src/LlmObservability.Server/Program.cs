@@ -22,26 +22,37 @@ builder.Services.AddScoped<IngestionWriter>();
 builder.Services.AddHostedService<IngestionWorker>();
 builder.Services.AddApiDocumentation();
 
-// Authentication: "who is calling?" SDKs prove it with x-api-key. The dashboard cookie scheme comes in #9.
+// Authentication: "who is calling?" SDKs prove it with x-api-key, the dashboard admin with a session cookie.
+// No default scheme: every endpoint names the scheme it accepts through its policy.
+builder.Services.AddAdminOptions();
 builder.Services.AddAuthentication()
-    .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationDefaults.Scheme, configureOptions: null);
+    .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationDefaults.Scheme, configureOptions: null)
+    .AddAdminCookie();
 
-// Authorization: "may they call this endpoint?" SDK endpoints require a valid API key.
+// Authorization: "may they call this endpoint?"
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy(ApiKeyAuthenticationDefaults.Policy, policy => policy
         .AddAuthenticationSchemes(ApiKeyAuthenticationDefaults.Scheme)
+        .RequireAuthenticatedUser())
+    .AddPolicy(AdminAuthenticationDefaults.Policy, policy => policy
+        .AddAuthenticationSchemes(AdminAuthenticationDefaults.Scheme)
         .RequireAuthenticatedUser());
+builder.Services.AddLoginRateLimit();
 
 var app = builder.Build();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 app.MapGet("/health", () => Results.Ok(new { status = "ok", service = ServerConstants.ServiceName }))
     .WithTags("Health");
 app.MapApiKeyEndpoints();
+app.MapAdminAuthEndpoints();
 app.MapIngestionEndpoints();
 app.MapApiDocumentation();
+
+app.WarnIfExampleAdminPassword();
 
 // Runs before the server listens, so no request ever sees an outdated schema.
 await app.MigrateDatabaseIfEnabledAsync();

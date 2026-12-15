@@ -58,6 +58,20 @@ public sealed class ApiDocumentationTests
     }
 
     [Fact]
+    public async Task Admin_cookie_scheme_is_declared_and_required_on_me()
+    {
+        using var document = await GetDocumentAsync();
+        var root = document.RootElement;
+
+        var scheme = root.GetProperty("components").GetProperty("securitySchemes").GetProperty("AdminCookie");
+        Assert.Equal("cookie", scheme.GetProperty("in").GetString());
+        Assert.Equal(ServerConstants.AdminCookieName, scheme.GetProperty("name").GetString());
+
+        var me = root.GetProperty("paths").GetProperty("/api/v1/auth/me").GetProperty("get");
+        Assert.Contains(me.GetProperty("security").EnumerateArray(), r => r.TryGetProperty("AdminCookie", out _));
+    }
+
+    [Fact]
     public async Task Scalar_ui_is_served()
     {
         await using var factory = new ServerFactory();

@@ -11,6 +11,12 @@ namespace LlmObservability.Server.OpenApi;
 /// </summary>
 internal static class ApiDocumentationExtensions
 {
+    private static readonly Dictionary<string, string> SchemeByPolicy = new()
+    {
+        [ApiKeyAuthenticationDefaults.Policy] = ApiKeyAuthenticationDefaults.Scheme,
+        [AdminAuthenticationDefaults.Policy] = AdminAuthenticationDefaults.Scheme,
+    };
+
     public static IServiceCollection AddApiDocumentation(this IServiceCollection services) =>
         services.AddOpenApi(options =>
         {
@@ -27,22 +33,32 @@ internal static class ApiDocumentationExtensions
                     Name = ServerConstants.ApiKeyHeader,
                     Description = $"Project API key (starts with `{ServerConstants.ApiKeyPrefix}`).",
                 };
+                document.Components.SecuritySchemes[AdminAuthenticationDefaults.Scheme] = new OpenApiSecurityScheme
+                {
+                    Type = SecuritySchemeType.ApiKey,
+                    In = ParameterLocation.Cookie,
+                    Name = ServerConstants.AdminCookieName,
+                    Description = "Dashboard session cookie, set by `POST /api/v1/auth/login`.",
+                };
                 return Task.CompletedTask;
             });
 
-            // Mark exactly the endpoints that require an API key, so the UI sends the header only there.
+            // Mark exactly the endpoints that require a scheme, so the UI sends credentials only there.
             options.AddOperationTransformer((operation, context, _) =>
             {
-                var requiresApiKey = context.Description.ActionDescriptor.EndpointMetadata
+                var policies = context.Description.ActionDescriptor.EndpointMetadata
                     .OfType<IAuthorizeData>()
-                    .Any(a => a.Policy == ApiKeyAuthenticationDefaults.Policy);
-                if (requiresApiKey)
+                    .Select(a => a.Policy);
+                foreach (var policy in policies)
                 {
-                    operation.Security ??= [];
-                    operation.Security.Add(new OpenApiSecurityRequirement
+                    if (policy is not null && SchemeByPolicy.TryGetValue(policy, out var scheme))
                     {
-                        [new OpenApiSecuritySchemeReference(ApiKeyAuthenticationDefaults.Scheme, context.Document)] = [],
-                    });
+                        operation.Security ??= [];
+                        operation.Security.Add(new OpenApiSecurityRequirement
+                        {
+                            [new OpenApiSecuritySchemeReference(scheme, context.Document)] = [],
+                        });
+                    }
                 }
 
                 return Task.CompletedTask;

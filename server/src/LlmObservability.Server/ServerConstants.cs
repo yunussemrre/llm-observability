@@ -30,4 +30,7 @@ internal static class ServerConstants
 
     /// <summary>HTTP header carrying the project API key on ingestion requests.</summary>
     public const string ApiKeyHeader = "x-api-key";
+
+    /// <summary>Name of the dashboard session cookie.</summary>
+    public const string AdminCookieName = "llmobs_session";
 }

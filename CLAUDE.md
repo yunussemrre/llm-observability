@@ -42,6 +42,9 @@ dotnet tool restore
 
 # Server connection string (dev): stored in user-secrets, never in appsettings/code
 dotnet user-secrets set "ConnectionStrings:Postgres" "Host=localhost;Port=5432;Database=llm_observability;Username=<user>;Password=<password>" --project server/src/LlmObservability.Server
+# Dashboard admin (required: the server refuses to start without it)
+dotnet user-secrets set "Admin:Username" "admin" --project server/src/LlmObservability.Server
+dotnet user-secrets set "Admin:Password" "<password>" --project server/src/LlmObservability.Server
 
 # EF Core migrations (files live in server/src/LlmObservability.Server/Data/Migrations)
 # The server applies pending migrations on startup when Database:MigrateOnStartup=true
@@ -72,6 +75,7 @@ dotnet run --project samples/LlmObservability.Samples.Console
 - Data access: EF Core directly via `AppDbContext` (no repository layer). Entities in `Domain/`, mappings in `Data/Configurations/` (one `IEntityTypeConfiguration` per entity). DB naming is snake_case. DbContext options come only from `UseAppDatabase(...)`.
 - After changing an entity, always add a migration. The test `Model_has_no_changes_missing_from_migrations` fails otherwise.
 - SDK-facing endpoints: `.RequireAuthorization(ApiKeyAuthenticationDefaults.Policy)` and read the project with `User.GetProjectId()` (`Auth/`). Never log API keys.
+- Dashboard endpoints (query, settings): `.RequireAuthorization(AdminAuthenticationDefaults.Policy)` (admin session cookie). Tests log in with `ServerFactory.AdminUsername` / `AdminPassword`; the client keeps the cookie.
 - Ingestion (`Ingestion/`): `IngestionValidator` (pure, per item) → `IngestionQueue` (bounded channel) → `IngestionWorker` → `IngestionWriter`. `ProjectId` always comes from the API key, never from the request body. Limits live in `IngestionLimits`. Writes are idempotent upserts that never touch rows of another project (`ON CONFLICT ... WHERE project_id = EXCLUDED.project_id`).
 - Every endpoint gets OpenAPI metadata (`WithTags`, `WithSummary`, `Produces*`). Endpoints that parse the body themselves declare it with `.Accepts<T>()`. Setup lives in `OpenApi/ApiDocumentationExtensions.cs`.
 - Tests that read `IngestionQueue` directly: `new ServerFactory(..., runIngestionWorker: false)`.
