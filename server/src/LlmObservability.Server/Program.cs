@@ -56,5 +56,6 @@ app.WarnIfExampleAdminPassword();
 
 // Runs before the server listens, so no request ever sees an outdated schema.
 await app.MigrateDatabaseIfEnabledAsync();
+await DevBootstrap.RunIfEnabledAsync(app);
 
 await app.RunAsync();

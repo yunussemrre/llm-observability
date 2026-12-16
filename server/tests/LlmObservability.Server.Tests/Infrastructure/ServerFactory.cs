@@ -34,6 +34,7 @@ public sealed class ServerFactory(
             var values = new Dictionary<string, string?>
             {
                 [ServerConstants.MigrateOnStartupKey] = migrateOnStartup.ToString(),
+                [ServerConstants.BootstrapDefaultProjectKey] = "false", // ON in appsettings.Development.json
                 ["Admin:Username"] = AdminUsername,
                 ["Admin:Password"] = AdminPassword,
             };

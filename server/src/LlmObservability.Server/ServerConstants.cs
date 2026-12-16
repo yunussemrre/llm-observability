@@ -20,6 +20,11 @@ internal static class ServerConstants
     /// </summary>
     public const string MigrateOnStartupKey = "Database:MigrateOnStartup";
 
+    /// <summary>
+    /// Config switch (dev only): on an empty database, create a "Default" project and one API key and print it once.
+    /// </summary>
+    public const string BootstrapDefaultProjectKey = "Bootstrap:CreateDefaultProject";
+
     /// <summary>Config key for the ingestion queue size (items). Env var: <c>Ingestion__QueueCapacity</c>.</summary>
     public const string IngestionQueueCapacityKey = "Ingestion:QueueCapacity";
 
