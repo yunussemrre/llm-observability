@@ -40,7 +40,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: tests with a fake HTTP handler for batching, flush and overflow.
 - [x] **#15 `feat(sdk): retry with exponential backoff`**: own retry loop in `TelemetrySender` (no Polly). Retries network errors, timeouts, 5xx, 408 and 429; no retry on 400/401/403/other 4xx. 3 retries, waits 1 s → 2 s → 4 s (+ 0–20 % jitter, max 30 s); `Retry-After` wins (also capped at 30 s). Sends stay sequential, so batch order is kept. Shutdown only cancels the waits between retries (that batch is dropped and logged); the 5 s shutdown flush bounds its own retries.
   AC: the app keeps working when the server is down (test). No exceptions reach the caller.
-- [ ] **#16 `feat(samples): console sample with a real LLM call`**: provider key from user-secrets.
+- [x] **#16 `feat(samples): console sample with a real LLM call`**: provider settings from user-secrets. One code path for OpenAI and Ollama (OpenAI-compatible API): `OpenAI:Endpoint` empty = OpenAI, `http://localhost:11434/v1` = Ollama (no key needed). One trace with a plain and a streaming call. The first project + key come from a dev-only bootstrap (ADR 0010). Verified live with Ollama (llama3.2): trace and both observations in the DB, token usage present for the streaming call too.
   AC: running the sample creates a trace in the DB within 5 seconds.
 
 ## H3: Query API + Web
@@ -86,7 +86,6 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - SDK spans inside a trace (`tracer.StartSpan(...)`, `ParentObservationId`) for nested steps such as retrieval or tool calls.
 - Time to first token for streaming calls (needs a new observation field on the server and in the dashboard).
 - `NuGet.config` with package source mapping (supply-chain hardening).
-- **First project + API key before the settings UI (#26):** the sample app (#16) needs a real key earlier. Options: a dev-only bootstrap (create a default project + print a key on first start), or build the project/key endpoints earlier. Decide before #16.
 - Cache API key lookups in memory (short TTL) if the per-request DB lookup ever shows up in profiles. Trade-off: a revoked key keeps working until the cache entry expires.
 - Return RFC 7807 ProblemDetails bodies for 401/4xx responses (consider together with ingestion errors in #5).
 - `/health` should also check the database (e.g. ASP.NET Core health checks with a DbContext check). Today it returns "ok" even when Postgres is down.

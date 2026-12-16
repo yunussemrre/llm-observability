@@ -34,6 +34,11 @@
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
 
+  <ItemGroup Label="Samples">
+    <!-- Sample app only: OpenAI client behind IChatClient. Also talks to Ollama through its OpenAI-compatible API. -->
+    <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.1" />
+  </ItemGroup>
+
   <ItemGroup Label="API documentation">
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.16" />
     <PackageVersion Include="Scalar.AspNetCore" Version="3.5.0" />

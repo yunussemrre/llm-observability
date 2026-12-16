@@ -55,8 +55,17 @@ dotnet ef database update --project server/src/LlmObservability.Server
 # Server (http://localhost:5080, GET /health; API docs at /scalar, OpenAPI JSON at /openapi/v1.json)
 dotnet run --project server/src/LlmObservability.Server
 
-# Sample
-dotnet run --project samples/LlmObservability.Samples.Console
+# Sample (one trace with a plain and a streaming call). Settings go to user-secrets, never into code.
+S=samples/LlmObservability.Samples.Console
+dotnet user-secrets set "LlmObservability:Endpoint" "http://localhost:5080" --project $S
+# The dev server (Development env, empty DB) creates a "Default" project and prints its API key ONCE on first start (ADR 0010).
+dotnet user-secrets set "LlmObservability:ApiKey" "<key printed by the server>" --project $S
+# a) OpenAI: Endpoint stays empty, model defaults to gpt-4o-mini
+dotnet user-secrets set "OpenAI:ApiKey" "<openai key>" --project $S
+# b) Ollama (OpenAI-compatible API): no key needed, set the endpoint and a pulled model
+dotnet user-secrets set "OpenAI:Endpoint" "http://localhost:11434/v1" --project $S
+dotnet user-secrets set "OpenAI:Model" "llama3.2" --project $S
+dotnet run --project $S
 ```
 
 ## Layout
