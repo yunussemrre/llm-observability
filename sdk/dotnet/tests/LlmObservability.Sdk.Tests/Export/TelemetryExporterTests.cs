@@ -124,15 +124,16 @@ public sealed class TelemetryExporterTests : IDisposable
     }
 
     [Theory]
-    [InlineData(HttpStatusCode.InternalServerError, "HTTP 500")]
-    [InlineData(HttpStatusCode.ServiceUnavailable, "HTTP 503")]
+    [InlineData(HttpStatusCode.BadRequest, "HTTP 400")]
     [InlineData(HttpStatusCode.Unauthorized, "LlmObservability:ApiKey")]
-    public async Task Failed_batch_is_dropped_and_logged_without_throwing(HttpStatusCode status, string expectedInLog)
+    [InlineData(HttpStatusCode.Forbidden, "HTTP 403")]
+    [InlineData(HttpStatusCode.NotFound, "HTTP 404")]
+    public async Task Permanent_failure_is_not_retried_and_the_batch_is_dropped_and_logged(HttpStatusCode status, string expectedInLog)
     {
         var calls = 0;
         var setup = Create(_ => Interlocked.Increment(ref calls) == 1 ? new HttpResponseMessage(status) : FakeHttpHandler.Accepted());
 
-        await setup.Sender.SendAsync([NewTrace(), NewTrace()], Ct); // fails
+        await setup.Sender.SendAsync([NewTrace(), NewTrace()], Ct); // fails, no waiting
         await setup.Sender.SendAsync([NewTrace()], Ct);             // the next batch still goes out
 
         Assert.Equal(2, setup.Http.Requests.Count);
@@ -142,33 +143,176 @@ public sealed class TelemetryExporterTests : IDisposable
         Assert.DoesNotContain(ApiKey, warning.Message, StringComparison.Ordinal);
     }
 
-    [Fact]
-    public async Task Unreachable_server_does_not_throw()
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    [InlineData(HttpStatusCode.ServiceUnavailable)]
+    [InlineData(HttpStatusCode.RequestTimeout)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    public async Task Temporary_failures_are_retried_until_the_batch_is_delivered(HttpStatusCode status)
     {
-        var setup = Create(_ => throw new HttpRequestException("Connection refused"));
+        var calls = 0;
+        var setup = Create(_ => Interlocked.Increment(ref calls) <= 2 ? new HttpResponseMessage(status) : FakeHttpHandler.Accepted());
 
-        await setup.Sender.SendAsync([NewTrace()], Ct);
+        await CompleteAsync(setup.Sender.SendAsync([NewTrace(), NewTrace()], Ct));
 
-        Assert.Equal(1, setup.Sender.DroppedItems);
-        Assert.Contains("could not be reached", Assert.Single(Warnings()).Message, StringComparison.Ordinal);
+        Assert.Equal(3, setup.Http.Requests.Count);
+        Assert.All(setup.Http.Requests, r => Assert.Equal(2, r.BatchCount));
+        Assert.Equal(0, setup.Sender.DroppedItems);
+        Assert.Empty(Warnings());
     }
 
     [Fact]
-    public async Task Repeated_failures_are_logged_at_most_once_per_interval()
+    public async Task Network_error_is_retried()
+    {
+        var calls = 0;
+        var setup = Create(_ => Interlocked.Increment(ref calls) == 1
+            ? throw new HttpRequestException("Connection refused")
+            : FakeHttpHandler.Accepted());
+
+        await CompleteAsync(setup.Sender.SendAsync([NewTrace()], Ct));
+
+        Assert.Equal(2, setup.Http.Requests.Count);
+        Assert.Equal(0, setup.Sender.DroppedItems);
+    }
+
+    [Fact]
+    public async Task Request_timeout_is_retried()
+    {
+        var calls = 0;
+        var setup = Create(_ => Interlocked.Increment(ref calls) == 1
+            ? throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout")
+            : FakeHttpHandler.Accepted());
+
+        await CompleteAsync(setup.Sender.SendAsync([NewTrace()], Ct));
+
+        Assert.Equal(2, setup.Http.Requests.Count);
+        Assert.Equal(0, setup.Sender.DroppedItems);
+    }
+
+    [Fact]
+    public async Task Waits_grow_exponentially_with_a_little_jitter()
+    {
+        var times = new List<DateTimeOffset>();
+        var setup = Create(_ =>
+        {
+            times.Add(_time.GetUtcNow());
+            return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+        });
+
+        await CompleteAsync(setup.Sender.SendAsync([NewTrace()], Ct), step: TimeSpan.FromMilliseconds(50));
+
+        Assert.Equal(4, times.Count);
+        var step = TimeSpan.FromMilliseconds(50);
+        for (var i = 0; i < 3; i++)
+        {
+            var baseDelay = TimeSpan.FromSeconds(1 << i); // 1 s, 2 s, 4 s
+            var gap = times[i + 1] - times[i];
+            Assert.InRange(gap, baseDelay, (baseDelay * (1 + TelemetrySender.MaxJitter)) + step);
+        }
+    }
+
+    [Fact]
+    public async Task Gives_up_after_all_attempts_and_logs_one_warning()
     {
         var setup = Create(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
 
-        for (var i = 0; i < 5; i++)
+        await CompleteAsync(setup.Sender.SendAsync([NewTrace(), NewTrace()], Ct));
+
+        Assert.Equal(4, setup.Http.Requests.Count); // 1 attempt + 3 retries
+        Assert.Equal(2, setup.Sender.DroppedItems);
+        var warning = Assert.Single(Warnings());
+        Assert.Contains("HTTP 500", warning.Message, StringComparison.Ordinal);
+        Assert.Contains("4 attempts", warning.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Retry_after_from_the_server_decides_the_wait()
+    {
+        var calls = 0;
+        var setup = Create(_ =>
         {
-            await setup.Sender.SendAsync([NewTrace()], Ct);
-        }
+            if (Interlocked.Increment(ref calls) > 1)
+            {
+                return FakeHttpHandler.Accepted();
+            }
 
-        Assert.Single(Warnings());
-        _time.Advance(LogThrottle.DefaultInterval);
-        await setup.Sender.SendAsync([NewTrace()], Ct);
+            var response = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+            response.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(10));
+            return response;
+        });
 
-        Assert.Equal(2, Warnings().Count);
-        Assert.Contains("Dropped so far: 6", Warnings()[1].Message, StringComparison.Ordinal);
+        var send = setup.Sender.SendAsync([NewTrace()], Ct);
+        await WaitUntilAsync(() => setup.Http.Requests.Count == 1);
+        await Task.Delay(50, Ct); // let the sender reach its wait
+
+        _time.Advance(TimeSpan.FromMilliseconds(9900));
+        await Task.Delay(50, Ct);
+        Assert.Single(setup.Http.Requests);
+
+        _time.Advance(TimeSpan.FromMilliseconds(100));
+        await send.WaitAsync(WaitLimit, Ct);
+        Assert.Equal(2, setup.Http.Requests.Count);
+    }
+
+    [Fact]
+    public async Task Stopping_during_a_retry_wait_returns_promptly_and_drops_the_batch()
+    {
+        var setup = Create(_ => new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+        using var stop = new CancellationTokenSource();
+
+        var send = setup.Sender.SendAsync([NewTrace()], CancellationToken.None, stop.Token);
+        await WaitUntilAsync(() => setup.Http.Requests.Count == 1);
+        await Task.Delay(50, Ct); // let the sender reach its wait
+        await stop.CancelAsync();
+
+        await send.WaitAsync(WaitLimit, Ct); // no time advanced: only the cancellation can end the wait
+        Assert.Single(setup.Http.Requests);
+        Assert.Equal(1, setup.Sender.DroppedItems);
+        Assert.Contains("shutting down", Assert.Single(Warnings()).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Too_large_halves_follow_the_retry_rules()
+    {
+        // The first request is too big; then the first half fails once with 503 before it succeeds.
+        var halfFailed = false;
+        var setup = Create(r =>
+        {
+            if (r.BatchCount > 2)
+            {
+                return new HttpResponseMessage(HttpStatusCode.RequestEntityTooLarge);
+            }
+
+            if (!halfFailed)
+            {
+                halfFailed = true;
+                return new HttpResponseMessage(HttpStatusCode.ServiceUnavailable);
+            }
+
+            return FakeHttpHandler.Accepted();
+        });
+
+        await CompleteAsync(setup.Sender.SendAsync([.. Enumerable.Range(0, 4).Select(_ => NewTrace())], Ct));
+
+        Assert.Equal(4, setup.Http.Requests.Where(r => r.BatchCount <= 2).Sum(r => r.BatchCount) - 2); // 2 + 2 delivered, 2 sent twice
+        Assert.Equal(0, setup.Sender.DroppedItems);
+    }
+
+    [Fact]
+    public async Task Server_that_is_down_never_breaks_the_app_and_the_host_stops_in_time()
+    {
+        var setup = Create(_ => throw new HttpRequestException("Connection refused"));
+        await setup.Exporter.StartAsync(Ct);
+
+        // 12,000 recorded calls against a queue of 10,000: nothing throws, the oldest items are dropped.
+        var enqueue = Record.Exception(() => Enqueue(setup.Queue, 12_000));
+
+        Assert.Null(enqueue);
+        Assert.True(setup.Queue.Reader.Count <= 10_000);
+        Assert.True(setup.Queue.DroppedCount > 0);
+
+        // Stopping cancels the retry wait; the final flush is bounded by its own 5 s limit.
+        await CompleteAsync(setup.Exporter.StopAsync(Ct));
     }
 
     [Fact]
@@ -273,6 +417,20 @@ public sealed class TelemetryExporterTests : IDisposable
         StartTime = T0,
         Status = TelemetryContract.Success,
     };
+
+    /// <summary>Moves the fake clock forward until the task is done, so retry waits pass without real delays.</summary>
+    private async Task CompleteAsync(Task task, TimeSpan? step = null)
+    {
+        var deadline = DateTime.UtcNow + WaitLimit;
+        while (!task.IsCompleted)
+        {
+            Assert.True(DateTime.UtcNow < deadline, "Task did not complete in time.");
+            _time.Advance(step ?? TimeSpan.FromSeconds(1));
+            await Task.Delay(2, Ct);
+        }
+
+        await task;
+    }
 
     private static async Task WaitUntilAsync(Func<bool> condition)
     {

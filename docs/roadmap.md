@@ -38,17 +38,8 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: calls inside a scope share one trace. Concurrent requests don't mix traces.
 - [x] **#14 `feat(sdk): batching background exporter`**: `TelemetryExporter` (hosted service) sends 100 items / 2 s (configurable) through a named `HttpClient`, flushes on shutdown (5 s limit), splits batches on 413, logs failures and rejected items (throttled). End-to-end test: real SDK → real server → database.
   AC: tests with a fake HTTP handler for batching, flush and overflow.
-- [ ] **#15 `feat(sdk): retry with exponential backoff`**: limited retries. No retry on 4xx except 408/429.
+- [x] **#15 `feat(sdk): retry with exponential backoff`**: own retry loop in `TelemetrySender` (no Polly). Retries network errors, timeouts, 5xx, 408 and 429; no retry on 400/401/403/other 4xx. 3 retries, waits 1 s → 2 s → 4 s (+ 0–20 % jitter, max 30 s); `Retry-After` wins (also capped at 30 s). Sends stay sequential, so batch order is kept. Shutdown only cancels the waits between retries (that batch is dropped and logged); the 5 s shutdown flush bounds its own retries.
   AC: the app keeps working when the server is down (test). No exceptions reach the caller.
-  Approved plan (2026-12-15), not started:
-  - Own retry loop inside `TelemetrySender`, no Polly / `Microsoft.Extensions.Http.Resilience` (would add a dependency to every app).
-  - Retry: network errors, timeouts, 5xx, 408, 429. No retry: 400, 401, 403, other 4xx. 413 keeps splitting (#14); the halves follow the same retry rules.
-  - 3 retries (4 attempts), delays 1 s → 2 s → 4 s, capped at 30 s, plus 0–20 % jitter. `Retry-After` from the server wins (server sends 5 s on 503). Values are `const`, no new options.
-  - Sends stay sequential: while retrying, new items wait in the queue (drop-oldest keeps memory bounded) and batch order is kept.
-  - Shutdown: the exporter loop passes `stoppingToken` to the sender; it only cancels retry delays, not an HTTP request in flight. A batch whose retry wait is cancelled is dropped and logged. The 5 s shutdown flush bounds its own retries.
-  - Tests (`FakeTimeProvider`): 503, 503, 202 → delivered in 3 requests; network error then success; 400/401/403 → one request; 429 + `Retry-After: 10` → no second request at 9.9 s, sent at 10 s; all 4 attempts fail → dropped, one warning; shutdown during a retry wait returns promptly; server fully down → 1000 app calls all succeed, no exception, queue stays bounded, host stops in time.
-  - Docs: replace "Retries come in a later version" in the SDK README with the retry rules.
-  - Commit: `feat(sdk): retry failed sends with exponential backoff`
 - [ ] **#16 `feat(samples): console sample with a real LLM call`**: provider key from user-secrets.
   AC: running the sample creates a trace in the DB within 5 seconds.
 

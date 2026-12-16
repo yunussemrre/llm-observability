@@ -8,16 +8,29 @@ using Microsoft.Extensions.Logging;
 namespace LlmObservability.Sdk.Export;
 
 /// <summary>
-/// Sends one batch to <c>POST /api/v1/ingest</c>. Never throws: every failure is logged (throttled) and the batch
-/// is dropped. Retrying failed batches comes with roadmap #15.
+/// Sends one batch to <c>POST /api/v1/ingest</c>. Never throws. Temporary failures (network error, timeout, 5xx,
+/// 408, 429) are retried with exponential backoff; when the retries run out, or the failure is permanent
+/// (400, 401, 403, other 4xx), the batch is dropped and logged (throttled).
 /// </summary>
 internal sealed class TelemetrySender
 {
     /// <summary>The SDK version sent to the server (package version, without the "+commit" suffix).</summary>
     public static readonly string SdkVersion = ReadSdkVersion();
 
+    /// <summary>Retries after the first attempt, so a batch is tried at most 4 times.</summary>
+    internal const int MaxRetries = 3;
+
+    internal static readonly TimeSpan InitialDelay = TimeSpan.FromSeconds(1);
+
+    /// <summary>Upper limit for one wait, also for a server's <c>Retry-After</c>: the queue is blocked meanwhile.</summary>
+    internal static readonly TimeSpan MaxDelay = TimeSpan.FromSeconds(30);
+
+    /// <summary>Random extra wait (0 to 20 %) so many apps do not retry at the same moment.</summary>
+    internal const double MaxJitter = 0.2;
+
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly ILogger<TelemetrySender> _logger;
+    private readonly TimeProvider _timeProvider;
     private readonly LogThrottle _failureWarning;
     private readonly LogThrottle _rejectedWarning;
     private long _droppedItems;
@@ -26,6 +39,7 @@ internal sealed class TelemetrySender
     {
         _httpClientFactory = httpClientFactory;
         _logger = logger;
+        _timeProvider = timeProvider;
         _failureWarning = new LogThrottle(timeProvider, LogThrottle.DefaultInterval);
         _rejectedWarning = new LogThrottle(timeProvider, LogThrottle.DefaultInterval);
     }
@@ -49,7 +63,11 @@ internal sealed class TelemetrySender
             new ProductInfoHeaderValue(LlmObservabilityConstants.UserAgentProduct, SdkVersion));
     }
 
-    public async Task SendAsync(IReadOnlyList<TelemetryItem> batch, CancellationToken cancellationToken)
+    /// <param name="batch">The items to send.</param>
+    /// <param name="cancellationToken">Cancels everything, including a request in flight.</param>
+    /// <param name="stopRetrying">Cancels only the waits between retries; a request in flight still finishes.</param>
+    public async Task SendAsync(
+        IReadOnlyList<TelemetryItem> batch, CancellationToken cancellationToken, CancellationToken stopRetrying = default)
     {
         if (batch.Count == 0)
         {
@@ -58,9 +76,9 @@ internal sealed class TelemetrySender
 
         try
         {
-            await SendOrSplitAsync(batch, cancellationToken).ConfigureAwait(false);
+            await SendOrSplitAsync(batch, cancellationToken, stopRetrying).ConfigureAwait(false);
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested || stopRetrying.IsCancellationRequested)
         {
             ReportFailure(batch.Count, "the app is shutting down and the send did not finish in time");
         }
@@ -80,47 +98,114 @@ internal sealed class TelemetrySender
         }
     }
 
-    private async Task SendOrSplitAsync(IReadOnlyList<TelemetryItem> batch, CancellationToken cancellationToken)
+    private async Task SendOrSplitAsync(
+        IReadOnlyList<TelemetryItem> batch, CancellationToken cancellationToken, CancellationToken stopRetrying)
     {
         var body = JsonSerializer.SerializeToUtf8Bytes(
             new IngestionRequest(new SdkInfo(LlmObservabilityConstants.SdkName, SdkVersion), batch),
             TelemetryContract.JsonOptions);
-        using var content = new ByteArrayContent(body); // sets Content-Length, so an oversized body fails fast
-        content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
 
-        var client = _httpClientFactory.CreateClient(LlmObservabilityConstants.HttpClientName);
-        using var response = await client
-            .PostAsync(new Uri(TelemetryContract.IngestPath, UriKind.Relative), content, cancellationToken)
-            .ConfigureAwait(false);
-
-        if (response.IsSuccessStatusCode)
+        for (var attempt = 1; ; attempt++)
         {
-            await LogRejectedItemsAsync(response, cancellationToken).ConfigureAwait(false);
-            return;
-        }
+            string reason;
+            Exception? exception = null;
+            TimeSpan? serverDelay = null;
 
-        if (response.StatusCode == HttpStatusCode.RequestEntityTooLarge)
-        {
-            if (batch.Count == 1)
+            try
             {
-                // Usually a huge prompt or response. Set CaptureContent = false if this happens often.
-                ReportFailure(1, $"one item is larger than the server's request limit ({body.Length} bytes)");
+                using var content = new ByteArrayContent(body); // sets Content-Length, so an oversized body fails fast
+                content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
+
+                var client = _httpClientFactory.CreateClient(LlmObservabilityConstants.HttpClientName);
+                using var response = await client
+                    .PostAsync(new Uri(TelemetryContract.IngestPath, UriKind.Relative), content, cancellationToken)
+                    .ConfigureAwait(false);
+
+                if (response.IsSuccessStatusCode)
+                {
+                    await LogRejectedItemsAsync(response, cancellationToken).ConfigureAwait(false);
+                    return;
+                }
+
+                if (response.StatusCode == HttpStatusCode.RequestEntityTooLarge)
+                {
+                    if (batch.Count == 1)
+                    {
+                        // Usually a huge prompt or response. Set CaptureContent = false if this happens often.
+                        ReportFailure(1, $"one item is larger than the server's request limit ({body.Length} bytes)");
+                        return;
+                    }
+
+                    // Too big together: send the halves separately (each half follows the same retry rules).
+                    var half = batch.Count / 2;
+                    await SendOrSplitAsync([.. batch.Take(half)], cancellationToken, stopRetrying).ConfigureAwait(false);
+                    await SendOrSplitAsync([.. batch.Skip(half)], cancellationToken, stopRetrying).ConfigureAwait(false);
+                    return;
+                }
+
+                if (!IsRetryable(response.StatusCode))
+                {
+                    ReportFailure(batch.Count, response.StatusCode == HttpStatusCode.Unauthorized
+                        ? $"the server rejected the API key (HTTP 401); check {LlmObservabilityConstants.ConfigurationSection}:ApiKey"
+                        : $"the server answered HTTP {(int)response.StatusCode}");
+                    return;
+                }
+
+                reason = $"the server answered HTTP {(int)response.StatusCode}";
+                serverDelay = ReadRetryAfter(response);
+            }
+            catch (HttpRequestException ex)
+            {
+                reason = $"the server could not be reached ({ex.Message})";
+                exception = ex;
+            }
+            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                reason = "the request timed out";
+                exception = ex;
+            }
+
+            if (attempt > MaxRetries)
+            {
+                ReportFailure(batch.Count, $"{reason}, gave up after {attempt} attempts", exception);
                 return;
             }
 
-            // Too big together: send the halves separately.
-            var half = batch.Count / 2;
-            await SendOrSplitAsync([.. batch.Take(half)], cancellationToken).ConfigureAwait(false);
-            await SendOrSplitAsync([.. batch.Skip(half)], cancellationToken).ConfigureAwait(false);
-            return;
+            await WaitAsync(GetDelay(attempt, serverDelay), cancellationToken, stopRetrying).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Temporary failures only: a 4xx other than 408/429 will not get better by sending it again.</summary>
+    private static bool IsRetryable(HttpStatusCode status) =>
+        status is HttpStatusCode.RequestTimeout or HttpStatusCode.TooManyRequests || (int)status >= 500;
+
+    private TimeSpan? ReadRetryAfter(HttpResponseMessage response)
+    {
+        var retryAfter = response.Headers.RetryAfter;
+        var delay = retryAfter?.Delta ?? (retryAfter?.Date - _timeProvider.GetUtcNow());
+        return delay is { } d ? (d < TimeSpan.Zero ? TimeSpan.Zero : d > MaxDelay ? MaxDelay : d) : null;
+    }
+
+    /// <summary>The server's <c>Retry-After</c> wins; otherwise 1 s, 2 s, 4 s (capped) plus jitter.</summary>
+    private static TimeSpan GetDelay(int attempt, TimeSpan? serverDelay)
+    {
+        if (serverDelay is { } fromServer)
+        {
+            return fromServer;
         }
 
-        ReportFailure(batch.Count, response.StatusCode switch
-        {
-            HttpStatusCode.Unauthorized =>
-                $"the server rejected the API key (HTTP 401); check {LlmObservabilityConstants.ConfigurationSection}:ApiKey",
-            _ => $"the server answered HTTP {(int)response.StatusCode}",
-        });
+        var backoff = TimeSpan.FromTicks(Math.Min(InitialDelay.Ticks << (attempt - 1), MaxDelay.Ticks));
+#pragma warning disable CA5394 // Not security related: the randomness only spreads retries over time.
+        var jitter = Random.Shared.NextDouble() * MaxJitter;
+#pragma warning restore CA5394
+        return backoff + (backoff * jitter);
+    }
+
+    /// <summary>Waits between two attempts; cancelled by either token (shutdown).</summary>
+    private async Task WaitAsync(TimeSpan delay, CancellationToken cancellationToken, CancellationToken stopRetrying)
+    {
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stopRetrying);
+        await Task.Delay(delay, _timeProvider, linked.Token).ConfigureAwait(false);
     }
 
     private async Task LogRejectedItemsAsync(HttpResponseMessage response, CancellationToken cancellationToken)

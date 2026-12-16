@@ -26,9 +26,10 @@ internal sealed class TelemetryExporter(
             {
                 var batch = await ReadBatchAsync(stoppingToken).ConfigureAwait(false);
 
-                // Not cancelled by shutdown: a batch already taken from the queue should still go out.
-                // The HttpClient timeout bounds it.
-                await sender.SendAsync(batch, CancellationToken.None).ConfigureAwait(false);
+                // Shutdown only cancels the waits between retries (that batch is dropped): a request already in
+                // flight still finishes, bounded by the HttpClient timeout. Items left in the queue are flushed
+                // by StopAsync.
+                await sender.SendAsync(batch, CancellationToken.None, stoppingToken).ConfigureAwait(false);
             }
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
