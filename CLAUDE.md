@@ -83,4 +83,6 @@ dotnet run --project samples/LlmObservability.Samples.Console
 - Read config in DI factories (`sp => ...`), not via `builder.Configuration` before `Build()`, so test overrides apply.
 - Time: inject `TimeProvider` (never `DateTime.UtcNow` in logic); tests use `FixedTimeProvider`.
 - Start the server in tests with `ServerFactory` (migration OFF and no DB by default; pass a connection string / `migrateOnStartup: true` when needed).
-- Server integration tests use the shared `PostgresFixture` (Testcontainers, one container per test run, one fresh database per test). Docker must be running.
+- Server integration tests use the shared `PostgresFixture` (Testcontainers, one container per test run, one fresh database per test). **Docker Desktop must be running before `dotnet test`**: otherwise every server test (including `EndToEnd`) fails in ~0 ms with `DockerUnavailableException`. Starting Docker Desktop launches an app on the maintainer's machine, so ask first.
+- Background services (`BackgroundService`): catch everything inside `ExecuteAsync` (since .NET 8 an escaping exception stops the whole host). Put shutdown work (flush/drain) in a `StopAsync` override after `base.StopAsync`, not at the end of `ExecuteAsync`: `ExecuteAsync` is started with `Task.Run` and may never run if the host stops right after starting.
+- Timing-dependent tests: use `FakeTimeProvider` instead of real delays, and run them several times locally before pushing. After a push, check CI (`gh run list --limit 1`); a race can pass locally and fail on CI.
