@@ -7,6 +7,7 @@ const apiBaseUrl = process.env.API_BASE_URL ?? "http://localhost:5080";
 const nextConfig: NextConfig = {
   // Agent instructions live in the repo root CLAUDE.md; do not let `next dev` generate a second file.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiBaseUrl}/api/:path*` }];
   },
