@@ -50,7 +50,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: the parent/child tree is correct, and unknown ids → 404.
 - [x] **#19 `chore(web): scaffold Next.js + Tailwind + shadcn/ui + TanStack Query`**: strict TS (6.0.3: newest in the `<6.1` peer range of typescript-eslint / eslint-config-next), ESLint 9, Prettier, Vitest, dark/light theme (next-themes), `/api` rewrite to the server (`API_BASE_URL`), `engines.node` pinned. Versions and the reasons: `web/README.md`.
   AC: lint + typecheck + build pass. CI web job added.
-- [ ] **#20 `feat(web): login page and session handling`**
+- [x] **#20 `feat(web): login page and session handling`**: `/login` form (401 / 429 with `Retry-After` / unreachable messages). Pages under `src/app/(app)` are guarded in a server layout that asks the server (`GET /auth/me` with the browser cookie, `API_BASE_URL`), so there is no flash and no cookie-name coupling. `apiFetch` sends the user to `/login` on 401 (expired session). Sign out clears the query cache.
   AC: a logged-out user is redirected to login. Logout works.
 - [ ] **#21 `feat(web): traces list page`**: table, filters, cursor pagination, loading and empty states (an empty state shows how to connect the SDK).
   AC: Vitest component test for the table and the empty state.

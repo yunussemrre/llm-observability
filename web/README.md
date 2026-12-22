@@ -20,6 +20,10 @@ npm run format       # Prettier (with the Tailwind class sorter)
 
 Vitest fails with "failed to find the runner" when the shell's current directory is spelled with a lowercase drive letter (`c:\...`). Start the terminal in `C:\...` (uppercase). CI runs on Linux and is not affected.
 
+## Auth
+
+The server owns the session (ADR 0005). `(app)/layout.tsx` is a server component: it forwards the browser's cookie to `GET /api/v1/auth/me` (`src/lib/server-session.ts`) and redirects to `/login` without a valid session. In the browser, use `apiFetch` (`src/lib/api.ts`) for API calls: a 401 sends the user to `/login`. Do not use it for the login call itself.
+
 ## Layout
 
 - `src/app`: routes (App Router). `src/components`: app components, `src/components/ui`: shadcn/ui (add more with `npx shadcn@<version> add <name>`).
