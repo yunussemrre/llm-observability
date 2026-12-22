@@ -44,7 +44,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: running the sample creates a trace in the DB within 5 seconds.
 
 ## H3: Query API + Web
-- [ ] **#17 `feat(server): GET /api/v1/traces with filters and cursor pagination`**: from/to/model/status/search/limit/cursor.
+- [x] **#17 `feat(server): GET /api/v1/traces with filters and cursor pagination`**: admin cookie, `projectId` required. Filters: from (inclusive) / to (exclusive), model (exact, any observation), status (`success|error` = `HasError`), search (ILIKE on name, user id, session id), limit (default 50, max 200). Keyset cursor on `(StartTime DESC, Id DESC)`, so new rows do not shift pages. Bad parameters → 400.
   AC: a test for each filter. The cursor stays stable when new rows arrive.
 - [ ] **#18 `feat(server): GET /api/v1/traces/{id} with observation tree`**
   AC: the parent/child tree is correct, and unknown ids → 404.
@@ -80,6 +80,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: every item of the brief's Definition of Done is checked. GitHub release + NuGet 0.1.0.
 
 ## Later (noted, out of current scope)
+- Trace search inside observation input/output (needs a jsonb/full-text index; today `search` covers name, user id and session id only).
 - Activity/OpenTelemetry bridge for the SDK (with OTLP ingestion, Phase 3).
 - Data retention / cleanup of old traces.
 - Multi-targeting the SDK to older .NET versions, if users ask (ADR 0007).

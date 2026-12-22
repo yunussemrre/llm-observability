@@ -3,6 +3,7 @@ using LlmObservability.Server.ApiKeys;
 using LlmObservability.Server.Auth;
 using LlmObservability.Server.Data;
 using LlmObservability.Server.Ingestion;
+using LlmObservability.Server.Query;
 using LlmObservability.Server.OpenApi;
 using Microsoft.AspNetCore.Authentication;
 
@@ -50,6 +51,7 @@ app.MapGet("/health", () => Results.Ok(new { status = "ok", service = ServerCons
 app.MapApiKeyEndpoints();
 app.MapAdminAuthEndpoints();
 app.MapIngestionEndpoints();
+app.MapTraceQueryEndpoints();
 app.MapApiDocumentation();
 
 app.WarnIfExampleAdminPassword();
