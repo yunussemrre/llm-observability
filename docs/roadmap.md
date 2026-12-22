@@ -46,7 +46,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 ## H3: Query API + Web
 - [x] **#17 `feat(server): GET /api/v1/traces with filters and cursor pagination`**: admin cookie, `projectId` required. Filters: from (inclusive) / to (exclusive), model (exact, any observation), status (`success|error` = `HasError`), search (ILIKE on name, user id, session id), limit (default 50, max 200). Keyset cursor on `(StartTime DESC, Id DESC)`, so new rows do not shift pages. Bad parameters → 400.
   AC: a test for each filter. The cursor stays stable when new rows arrive.
-- [ ] **#18 `feat(server): GET /api/v1/traces/{id} with observation tree`**
+- [x] **#18 `feat(server): GET /api/v1/traces/{id} with observation tree`**: admin cookie, `projectId` required (other project or unknown id → 404). The tree is built on the server; siblings ordered by start time; an observation with an unknown parent (ADR 0008) or in a parent loop becomes a root, none is lost. Input/output/parameters/metadata are returned as JSON, `type`/`status` as lowercase strings.
   AC: the parent/child tree is correct, and unknown ids → 404.
 - [ ] **#19 `chore(web): scaffold Next.js + Tailwind + shadcn/ui + TanStack Query`**: strict TS, ESLint, Prettier, Vitest, dark/light theme, `/api` proxy to the server, `engines.node` pinned.
   AC: lint + typecheck + build pass. CI web job added.
