@@ -22,7 +22,7 @@ Roadmap / issue list: [docs/roadmap.md](docs/roadmap.md). Decisions: [docs/decis
 
 ## Toolchain (pinned)
 - .NET SDK 10.0.405 (`global.json`, `rollForward: latestFeature`), target `net10.0`
-- Node 24 LTS (`.nvmrc`), used from the web milestone on
+- Node 24 LTS (`.nvmrc`; `web/package.json` `engines` + `engine-strict`), npm. Web: Next.js 16, React 19, Tailwind 4, TypeScript 6.0 (typescript-eslint and eslint-config-next support `<6.1`), ESLint 9 (see `web/README.md`)
 - PostgreSQL 18 (`postgres:18-alpine`)
 - Tests: xUnit v3 on Microsoft Testing Platform (`global.json` → `test.runner`)
 - NuGet versions: Central Package Management in `Directory.Packages.props` (csproj files have no versions)
@@ -36,6 +36,11 @@ dotnet test --solution LlmObservability.slnx        # MTP mode: --solution is re
 cp deploy/.env.example deploy/.env                  # first time only
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --wait
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env down
+
+# Web (from web/; open the terminal in C:\... with an UPPERCASE drive letter on Windows, see web/README.md)
+npm ci
+npm run dev                                         # http://localhost:3000, /api/* is proxied to the server (API_BASE_URL)
+npm run lint && npm run format:check && npm run typecheck && npm test && npm run build
 
 # Local tools (dotnet-ef, pinned in dotnet-tools.json)
 dotnet tool restore

@@ -48,7 +48,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: a test for each filter. The cursor stays stable when new rows arrive.
 - [x] **#18 `feat(server): GET /api/v1/traces/{id} with observation tree`**: admin cookie, `projectId` required (other project or unknown id → 404). The tree is built on the server; siblings ordered by start time; an observation with an unknown parent (ADR 0008) or in a parent loop becomes a root, none is lost. Input/output/parameters/metadata are returned as JSON, `type`/`status` as lowercase strings.
   AC: the parent/child tree is correct, and unknown ids → 404.
-- [ ] **#19 `chore(web): scaffold Next.js + Tailwind + shadcn/ui + TanStack Query`**: strict TS, ESLint, Prettier, Vitest, dark/light theme, `/api` proxy to the server, `engines.node` pinned.
+- [x] **#19 `chore(web): scaffold Next.js + Tailwind + shadcn/ui + TanStack Query`**: strict TS (6.0.3: newest in the `<6.1` peer range of typescript-eslint / eslint-config-next), ESLint 9, Prettier, Vitest, dark/light theme (next-themes), `/api` rewrite to the server (`API_BASE_URL`), `engines.node` pinned. Versions and the reasons: `web/README.md`.
   AC: lint + typecheck + build pass. CI web job added.
 - [ ] **#20 `feat(web): login page and session handling`**
   AC: a logged-out user is redirected to login. Logout works.
@@ -80,6 +80,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: every item of the brief's Definition of Done is checked. GitHub release + NuGet 0.1.0.
 
 ## Later (noted, out of current scope)
+- Move the web app to TypeScript 7 and ESLint 10 once `typescript-eslint`, `eslint-config-next` and its plugins (`eslint-plugin-react`, `eslint-plugin-import`) list them in `peerDependencies`.
 - Trace search inside observation input/output (needs a jsonb/full-text index; today `search` covers name, user id and session id only).
 - Activity/OpenTelemetry bridge for the SDK (with OTLP ingestion, Phase 3).
 - Data retention / cleanup of old traces.

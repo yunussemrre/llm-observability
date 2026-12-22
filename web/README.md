@@ -1,5 +1,26 @@
 # Web dashboard
 
-Next.js (App Router) + TypeScript + Tailwind CSS + shadcn/ui + TanStack Query + Recharts.
+Next.js (App Router) + TypeScript (strict) + Tailwind CSS 4 + shadcn/ui + TanStack Query. Charts (Recharts) come with the cost/overview pages.
+Node version: see [`.nvmrc`](../.nvmrc) (`engines` is pinned to Node 24, `.npmrc` has `engine-strict`).
 
-Not scaffolded yet. It is added in roadmap item #19 (see [docs/roadmap.md](../docs/roadmap.md)). Node version: see [`.nvmrc`](../.nvmrc).
+```bash
+cd web
+npm ci
+npm run dev          # http://localhost:3000, /api/* is forwarded to the server (API_BASE_URL, default http://localhost:5080)
+npm run lint && npm run typecheck && npm test && npm run build
+npm run format       # Prettier (with the Tailwind class sorter)
+```
+
+## Version choices
+
+- **TypeScript 6.0.3, not 7.x:** `typescript-eslint` and `eslint-config-next` declare `typescript: >=4.8.4 <6.1.0` in `peerDependencies`. 6.0.3 is the newest version in that range. Move to 7 when both widen it.
+- **ESLint 9.39.x, not 10:** `eslint-plugin-react` and `eslint-plugin-import` (dependencies of `eslint-config-next`) do not list ESLint 10 as a peer yet. npm prints a "no longer supported" notice for 9.x; revisit when the plugins support 10.
+
+## Windows note
+
+Vitest fails with "failed to find the runner" when the shell's current directory is spelled with a lowercase drive letter (`c:\...`). Start the terminal in `C:\...` (uppercase). CI runs on Linux and is not affected.
+
+## Layout
+
+- `src/app`: routes (App Router). `src/components`: app components, `src/components/ui`: shadcn/ui (add more with `npx shadcn@<version> add <name>`).
+- `src/lib`: helpers. Tests sit next to the code (`*.test.tsx`).
