@@ -52,7 +52,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: lint + typecheck + build pass. CI web job added.
 - [x] **#20 `feat(web): login page and session handling`**: `/login` form (401 / 429 with `Retry-After` / unreachable messages). Pages under `src/app/(app)` are guarded in a server layout that asks the server (`GET /auth/me` with the browser cookie, `API_BASE_URL`), so there is no flash and no cookie-name coupling. `apiFetch` sends the user to `/login` on 401 (expired session). Sign out clears the query cache.
   AC: a logged-out user is redirected to login. Logout works.
-- [ ] **#21 `feat(web): traces list page`**: table, filters, cursor pagination, loading and empty states (an empty state shows how to connect the SDK).
+- [x] **#21 `feat(web): traces list page`**: `/traces` (`/` redirects). Filters (search, status, model, from/to day) and the project live in the URL. "Load more" with the API cursor (`useInfiniteQuery`). Skeleton, error + retry, and two empty states ("No traces yet" with the SDK snippet, "No traces match" with a clear button). Needed `GET /api/v1/projects` (admin, read-only part of #26, pulled forward).: table, filters, cursor pagination, loading and empty states (an empty state shows how to connect the SDK).
   AC: Vitest component test for the table and the empty state.
 - [ ] **#22 `feat(web): trace detail page`**: waterfall/tree on the left, observation panel on the right (input, output, params, tokens, cost, error), collapsible JSON, copy button.
   AC: renders nested observations and error observations correctly.
@@ -80,6 +80,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: every item of the brief's Definition of Done is checked. GitHub release + NuGet 0.1.0.
 
 ## Later (noted, out of current scope)
+- Models endpoint (distinct models of a project) so the trace list can offer a model dropdown instead of a free-text exact match.
 - Move the web app to TypeScript 7 and ESLint 10 once `typescript-eslint`, `eslint-config-next` and its plugins (`eslint-plugin-react`, `eslint-plugin-import`) list them in `peerDependencies`.
 - Trace search inside observation input/output (needs a jsonb/full-text index; today `search` covers name, user id and session id only).
 - Activity/OpenTelemetry bridge for the SDK (with OTLP ingestion, Phase 3).
