@@ -54,7 +54,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: a logged-out user is redirected to login. Logout works.
 - [x] **#21 `feat(web): traces list page`**: `/traces` (`/` redirects). Filters (search, status, model, from/to day) and the project live in the URL. "Load more" with the API cursor (`useInfiniteQuery`). Skeleton, error + retry, and two empty states ("No traces yet" with the SDK snippet, "No traces match" with a clear button). Needed `GET /api/v1/projects` (admin, read-only part of #26, pulled forward).: table, filters, cursor pagination, loading and empty states (an empty state shows how to connect the SDK).
   AC: Vitest component test for the table and the empty state.
-- [ ] **#22 `feat(web): trace detail page`**: waterfall/tree on the left, observation panel on the right (input, output, params, tokens, cost, error), collapsible JSON, copy button.
+- [x] **#22 `feat(web): trace detail page`**: waterfall/tree on the left, observation panel on the right (input, output, params, tokens, cost, error), collapsible JSON, copy button. Done: hand-written JSON viewer, chat message view with a Raw JSON toggle, selected step kept in the URL (`?obs=`). Demo batch for dashboard work: `samples/demo-data/`.
   AC: renders nested observations and error observations correctly.
 
 ## H4: Cost + Overview
