@@ -1,0 +1,813 @@
+{
+  "sdk": {
+    "name": "demo-data",
+    "version": "1"
+  },
+  "batch": [
+    {
+      "type": "trace",
+      "id": "20061a07-7caa-589e-90a4-a0bfb7fa4085",
+      "name": "support-reply",
+      "startTime": "2026-12-22T09:00:00Z",
+      "endTime": "2026-12-22T09:00:09.400000Z",
+      "userId": "alice",
+      "sessionId": "session-1001",
+      "tags": [
+        "support",
+        "demo"
+      ],
+      "metadata": {
+        "channel": "email",
+        "priority": "normal"
+      }
+    },
+    {
+      "type": "observation",
+      "id": "f4d9a3ee-f569-5ef4-afa6-7e51f86ddf0c",
+      "traceId": "20061a07-7caa-589e-90a4-a0bfb7fa4085",
+      "observationType": "span",
+      "name": "reply-pipeline",
+      "startTime": "2026-12-22T09:00:00Z",
+      "endTime": "2026-12-22T09:00:09.400000Z",
+      "status": "success"
+    },
+    {
+      "type": "observation",
+      "id": "e0dbc668-9e50-59b2-a1f5-22d8a0911742",
+      "traceId": "20061a07-7caa-589e-90a4-a0bfb7fa4085",
+      "observationType": "generation",
+      "name": "draft-reply",
+      "startTime": "2026-12-22T09:00:00.300000Z",
+      "endTime": "2026-12-22T09:00:04.800000Z",
+      "status": "success",
+      "parentObservationId": "f4d9a3ee-f569-5ef4-afa6-7e51f86ddf0c",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "system",
+          "contents": [
+            {
+              "text": "You are a friendly support agent for Acme Cloud. Keep answers short."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "My invoice shows two charges for November. Can you check?"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "text": "Hi Alice, thanks for reaching out. I can see two charges on 3 and 4 November. The second one is a retry of a failed payment and will be refunded within 3-5 business days. Anything else I can help with?"
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.2,
+        "maxOutputTokens": 512
+      },
+      "usage": {
+        "inputTokens": 58,
+        "outputTokens": 61
+      }
+    },
+    {
+      "type": "observation",
+      "id": "f55a6eba-b1c6-5509-bb4f-32605ba2ca84",
+      "traceId": "20061a07-7caa-589e-90a4-a0bfb7fa4085",
+      "observationType": "generation",
+      "name": "polish-tone",
+      "startTime": "2026-12-22T09:00:04.900000Z",
+      "endTime": "2026-12-22T09:00:09.200000Z",
+      "status": "success",
+      "parentObservationId": "f4d9a3ee-f569-5ef4-afa6-7e51f86ddf0c",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "system",
+          "contents": [
+            {
+              "text": "Rewrite the answer in a warm, concise tone. Do not add new facts."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "Hi Alice, thanks for reaching out. I can see two charges on 3 and 4 November. The second one is a retry of a failed payment and will be refunded within 3-5 business days. Anything else I can help with?"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "text": "Hi Alice! Thanks for getting in touch. Your invoice has two November charges (3rd and 4th): the second was a retry of a failed payment, and we are refunding it within 3-5 business days. Happy to help with anything else!"
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.7,
+        "maxOutputTokens": 256
+      },
+      "usage": {
+        "inputTokens": 92,
+        "outputTokens": 58
+      }
+    },
+    {
+      "type": "trace",
+      "id": "dfc6ebac-1d19-51fc-a19c-1737018b3593",
+      "name": "rag-answer",
+      "startTime": "2026-12-22T09:03:00Z",
+      "endTime": "2026-12-22T09:03:06.100000Z",
+      "userId": "bob",
+      "sessionId": "session-2040",
+      "tags": [
+        "rag",
+        "docs"
+      ],
+      "metadata": {
+        "index": "product-docs-v3"
+      }
+    },
+    {
+      "type": "observation",
+      "id": "2a7be2c4-9297-575a-8cd5-21f93e073a4f",
+      "traceId": "dfc6ebac-1d19-51fc-a19c-1737018b3593",
+      "observationType": "span",
+      "name": "rag-pipeline",
+      "startTime": "2026-12-22T09:03:00Z",
+      "endTime": "2026-12-22T09:03:06.100000Z",
+      "status": "success"
+    },
+    {
+      "type": "observation",
+      "id": "3ddf1fcd-e08a-5578-b102-1b01170e8638",
+      "traceId": "dfc6ebac-1d19-51fc-a19c-1737018b3593",
+      "observationType": "span",
+      "name": "retrieve",
+      "startTime": "2026-12-22T09:03:00.100000Z",
+      "endTime": "2026-12-22T09:03:01.200000Z",
+      "status": "success",
+      "parentObservationId": "2a7be2c4-9297-575a-8cd5-21f93e073a4f",
+      "input": {
+        "query": "How do I rotate an API key?"
+      },
+      "output": {
+        "documents": 3
+      }
+    },
+    {
+      "type": "observation",
+      "id": "2b139642-8f63-5092-af7e-b651d5f45f72",
+      "traceId": "dfc6ebac-1d19-51fc-a19c-1737018b3593",
+      "observationType": "span",
+      "name": "embed-query",
+      "startTime": "2026-12-22T09:03:00.100000Z",
+      "endTime": "2026-12-22T09:03:00.400000Z",
+      "status": "success",
+      "parentObservationId": "3ddf1fcd-e08a-5578-b102-1b01170e8638",
+      "model": "text-embedding-3-small",
+      "provider": "openai",
+      "input": "How do I rotate an API key?",
+      "output": {
+        "dimensions": 1536
+      }
+    },
+    {
+      "type": "observation",
+      "id": "4e2114a2-b8ea-5c4f-85b9-5006375caf46",
+      "traceId": "dfc6ebac-1d19-51fc-a19c-1737018b3593",
+      "observationType": "span",
+      "name": "vector-search",
+      "startTime": "2026-12-22T09:03:00.400000Z",
+      "endTime": "2026-12-22T09:03:01.200000Z",
+      "status": "success",
+      "parentObservationId": "3ddf1fcd-e08a-5578-b102-1b01170e8638",
+      "input": {
+        "topK": 3,
+        "index": "product-docs-v3"
+      },
+      "output": [
+        {
+          "id": "doc-118",
+          "score": 0.91,
+          "title": "Managing API keys"
+        },
+        {
+          "id": "doc-032",
+          "score": 0.84,
+          "title": "Security best practices"
+        },
+        {
+          "id": "doc-207",
+          "score": 0.77,
+          "title": "Project settings"
+        }
+      ]
+    },
+    {
+      "type": "observation",
+      "id": "8cd72697-e3f1-5168-a448-9f50bb963fd1",
+      "traceId": "dfc6ebac-1d19-51fc-a19c-1737018b3593",
+      "observationType": "event",
+      "name": "cache-miss",
+      "startTime": "2026-12-22T09:03:00.100000Z",
+      "endTime": null,
+      "status": "success",
+      "parentObservationId": "2a7be2c4-9297-575a-8cd5-21f93e073a4f",
+      "metadata": {
+        "cache": "semantic",
+        "key": "rotate-api-key"
+      }
+    },
+    {
+      "type": "observation",
+      "id": "741615b8-591f-5063-bfd6-b5a8c77d00f8",
+      "traceId": "dfc6ebac-1d19-51fc-a19c-1737018b3593",
+      "observationType": "generation",
+      "name": "answer",
+      "startTime": "2026-12-22T09:03:01.300000Z",
+      "endTime": "2026-12-22T09:03:06Z",
+      "status": "success",
+      "parentObservationId": "2a7be2c4-9297-575a-8cd5-21f93e073a4f",
+      "provider": "openai",
+      "model": "gpt-4o",
+      "input": [
+        {
+          "role": "system",
+          "contents": [
+            {
+              "text": "Answer using only the context. Cite document ids."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "Context: [doc-118] Open Settings > API keys, create a new key, then revoke the old one.\n\nQuestion: How do I rotate an API key?"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "text": "Create a new key first (Settings > API keys), switch your apps to it, then revoke the old key [doc-118]. Doing it in this order avoids downtime."
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.2,
+        "maxOutputTokens": 512
+      },
+      "usage": {
+        "inputTokens": 164,
+        "outputTokens": 49
+      }
+    },
+    {
+      "type": "trace",
+      "id": "7b035264-e891-54e8-be7a-6340d1ccabee",
+      "name": "summarize-document",
+      "startTime": "2026-12-22T09:08:00Z",
+      "endTime": "2026-12-22T09:08:11.700000Z",
+      "userId": "carol",
+      "sessionId": null,
+      "tags": [
+        "summarize"
+      ],
+      "metadata": {
+        "documentId": "report-2026-q4",
+        "pages": 14
+      }
+    },
+    {
+      "type": "observation",
+      "id": "5f3f8624-a8ff-5f8d-ab82-ba20da93b24a",
+      "traceId": "7b035264-e891-54e8-be7a-6340d1ccabee",
+      "observationType": "generation",
+      "name": "summarize",
+      "startTime": "2026-12-22T09:08:00.200000Z",
+      "endTime": "2026-12-22T09:08:11.500000Z",
+      "status": "success",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "system",
+          "contents": [
+            {
+              "text": "Summarize the document in five bullet points."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "(14 pages of the Q4 operations report ...)"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "text": "- Revenue grew 18% quarter over quarter, driven by the new usage-based plan.\n- Support volume dropped 12% after the onboarding rework.\n- Two incidents (3 Nov, 19 Nov) caused 41 minutes of downtime in total.\n- Infrastructure cost per request fell 9% after the cache rollout.\n- Q1 priorities: self-serve billing, SSO, and a public status page."
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.1,
+        "maxOutputTokens": 400
+      },
+      "usage": {
+        "inputTokens": 3920,
+        "outputTokens": 118
+      }
+    },
+    {
+      "type": "trace",
+      "id": "ffc057ac-a955-5f14-ad97-9f4e9f886d44",
+      "name": "agent-run",
+      "startTime": "2026-12-22T09:12:00Z",
+      "endTime": "2026-12-22T09:12:08.600000Z",
+      "userId": "dave",
+      "sessionId": "session-3003",
+      "tags": [
+        "agent",
+        "tools"
+      ]
+    },
+    {
+      "type": "observation",
+      "id": "01fa6c0a-bd18-599a-8c0d-254726f65884",
+      "traceId": "ffc057ac-a955-5f14-ad97-9f4e9f886d44",
+      "observationType": "span",
+      "name": "agent",
+      "startTime": "2026-12-22T09:12:00Z",
+      "endTime": "2026-12-22T09:12:08.600000Z",
+      "status": "success"
+    },
+    {
+      "type": "observation",
+      "id": "96494a17-2d97-581f-825a-1606f7b3a892",
+      "traceId": "ffc057ac-a955-5f14-ad97-9f4e9f886d44",
+      "observationType": "generation",
+      "name": "plan",
+      "startTime": "2026-12-22T09:12:00.200000Z",
+      "endTime": "2026-12-22T09:12:02.400000Z",
+      "status": "success",
+      "parentObservationId": "01fa6c0a-bd18-599a-8c0d-254726f65884",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "Should I take an umbrella to Izmir tomorrow?"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "$type": "functionCall",
+              "callId": "call_1",
+              "name": "get_weather",
+              "arguments": {
+                "city": "Izmir",
+                "day": "tomorrow"
+              }
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.2,
+        "maxOutputTokens": 512
+      },
+      "usage": {
+        "inputTokens": 74,
+        "outputTokens": 22
+      }
+    },
+    {
+      "type": "observation",
+      "id": "f4fef148-59c5-5c2c-bd1f-643ba9c43696",
+      "traceId": "ffc057ac-a955-5f14-ad97-9f4e9f886d44",
+      "observationType": "span",
+      "name": "tool:get_weather",
+      "startTime": "2026-12-22T09:12:02.500000Z",
+      "endTime": "2026-12-22T09:12:03.400000Z",
+      "status": "success",
+      "parentObservationId": "01fa6c0a-bd18-599a-8c0d-254726f65884",
+      "input": {
+        "city": "Izmir",
+        "day": "tomorrow"
+      },
+      "output": {
+        "summary": "Rain in the afternoon",
+        "rainChance": 0.8,
+        "tempC": 14
+      }
+    },
+    {
+      "type": "observation",
+      "id": "78590fa5-82f6-56ff-8894-7f4ac1a4db2d",
+      "traceId": "ffc057ac-a955-5f14-ad97-9f4e9f886d44",
+      "observationType": "generation",
+      "name": "final-answer",
+      "startTime": "2026-12-22T09:12:03.500000Z",
+      "endTime": "2026-12-22T09:12:08.400000Z",
+      "status": "success",
+      "parentObservationId": "01fa6c0a-bd18-599a-8c0d-254726f65884",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "Should I take an umbrella to Izmir tomorrow?"
+            }
+          ]
+        },
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "$type": "functionCall",
+              "callId": "call_1",
+              "name": "get_weather",
+              "arguments": {
+                "city": "Izmir",
+                "day": "tomorrow"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "contents": [
+            {
+              "$type": "functionResult",
+              "callId": "call_1",
+              "result": {
+                "summary": "Rain in the afternoon",
+                "rainChance": 0.8,
+                "tempC": 14
+              }
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "text": "Yes, take one. Tomorrow in Izmir there is an 80% chance of rain in the afternoon, around 14 degrees."
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.2,
+        "maxOutputTokens": 512
+      },
+      "usage": {
+        "inputTokens": 131,
+        "outputTokens": 34
+      }
+    },
+    {
+      "type": "trace",
+      "id": "37b46ffb-4941-5c17-8225-edd6237c761c",
+      "name": "translate-text",
+      "startTime": "2026-12-22T09:16:00Z",
+      "endTime": "2026-12-22T09:16:01.100000Z",
+      "userId": "erin",
+      "sessionId": null,
+      "tags": [
+        "translate"
+      ]
+    },
+    {
+      "type": "observation",
+      "id": "3d090336-3d33-52b2-8d45-c3d58d57fedf",
+      "traceId": "37b46ffb-4941-5c17-8225-edd6237c761c",
+      "observationType": "generation",
+      "name": "translate",
+      "startTime": "2026-12-22T09:16:00.100000Z",
+      "endTime": "2026-12-22T09:16:01Z",
+      "status": "error",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "system",
+          "contents": [
+            {
+              "text": "Translate to German."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "The deployment finished without errors."
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.2,
+        "maxOutputTokens": 512
+      },
+      "usage": {
+        "inputTokens": 0,
+        "outputTokens": 0
+      },
+      "errorMessage": "429 Too Many Requests: Rate limit reached for gpt-4o-mini in organization org-demo on requests per min (RPM): Limit 3, Used 3, Requested 1. Please try again in 20s."
+    },
+    {
+      "type": "trace",
+      "id": "34d4a6a4-3af4-5afa-b8be-daabf2ddae02",
+      "name": "classify-ticket",
+      "startTime": "2026-12-22T09:20:00Z",
+      "endTime": "2026-12-22T09:20:00.900000Z",
+      "userId": "frank",
+      "sessionId": "session-4100",
+      "tags": [
+        "classify",
+        "support"
+      ]
+    },
+    {
+      "type": "observation",
+      "id": "820d4a45-b267-5f7d-8102-802d070560a8",
+      "traceId": "34d4a6a4-3af4-5afa-b8be-daabf2ddae02",
+      "observationType": "generation",
+      "name": "classify",
+      "startTime": "2026-12-22T09:20:00.100000Z",
+      "endTime": "2026-12-22T09:20:00.800000Z",
+      "status": "success",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "system",
+          "contents": [
+            {
+              "text": "Classify the ticket as billing, bug, feature or other. Answer with one word."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "The export button does nothing when I click it."
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "text": "bug"
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0,
+        "maxOutputTokens": 5
+      },
+      "usage": {
+        "inputTokens": 41,
+        "outputTokens": 2
+      }
+    },
+    {
+      "type": "trace",
+      "id": "243bc3be-64c9-5cf9-9a4c-ba99bbdabf2b",
+      "name": "chat-turn",
+      "startTime": "2026-12-22T09:24:00Z",
+      "endTime": "2026-12-22T09:24:14.200000Z",
+      "userId": "grace",
+      "sessionId": "session-5005",
+      "tags": [
+        "chat",
+        "local"
+      ]
+    },
+    {
+      "type": "observation",
+      "id": "b11b40dc-b853-5331-be9d-0a6c4070a12c",
+      "traceId": "243bc3be-64c9-5cf9-9a4c-ba99bbdabf2b",
+      "observationType": "generation",
+      "name": "chat",
+      "startTime": "2026-12-22T09:24:00.200000Z",
+      "endTime": "2026-12-22T09:24:14Z",
+      "status": "success",
+      "provider": "ollama",
+      "model": "llama3.2",
+      "input": [
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "Give me three names for a coffee shop run by robots."
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "text": "1. Bean There, Bot That\n2. Byte & Brew\n3. The Latte Lab 3000"
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.8
+      },
+      "usage": {
+        "inputTokens": 24,
+        "outputTokens": 31
+      }
+    },
+    {
+      "type": "trace",
+      "id": "14eca5eb-2b1c-50bf-8599-483f7de4d8fa",
+      "name": "agent-run",
+      "startTime": "2026-12-22T09:28:00Z",
+      "endTime": "2026-12-22T09:28:12.300000Z",
+      "userId": "henry",
+      "sessionId": "session-6006",
+      "tags": [
+        "agent",
+        "tools"
+      ]
+    },
+    {
+      "type": "observation",
+      "id": "b79cf55e-896a-5097-add8-df0edd5d3331",
+      "traceId": "14eca5eb-2b1c-50bf-8599-483f7de4d8fa",
+      "observationType": "span",
+      "name": "agent",
+      "startTime": "2026-12-22T09:28:00Z",
+      "endTime": "2026-12-22T09:28:12.300000Z",
+      "status": "success"
+    },
+    {
+      "type": "observation",
+      "id": "7b8b2ee7-8388-5a5b-b6d4-f1419f8c2c33",
+      "traceId": "14eca5eb-2b1c-50bf-8599-483f7de4d8fa",
+      "observationType": "generation",
+      "name": "plan",
+      "startTime": "2026-12-22T09:28:00.200000Z",
+      "endTime": "2026-12-22T09:28:02Z",
+      "status": "success",
+      "parentObservationId": "b79cf55e-896a-5097-add8-df0edd5d3331",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "What is the status of order 48213?"
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "$type": "functionCall",
+              "callId": "call_7",
+              "name": "lookup_order",
+              "arguments": {
+                "orderId": "48213"
+              }
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.2,
+        "maxOutputTokens": 512
+      },
+      "usage": {
+        "inputTokens": 66,
+        "outputTokens": 19
+      }
+    },
+    {
+      "type": "observation",
+      "id": "2374abf9-e929-50be-884c-e9fb86c7c213",
+      "traceId": "14eca5eb-2b1c-50bf-8599-483f7de4d8fa",
+      "observationType": "span",
+      "name": "tool:lookup_order",
+      "startTime": "2026-12-22T09:28:02.100000Z",
+      "endTime": "2026-12-22T09:28:07.200000Z",
+      "status": "error",
+      "parentObservationId": "b79cf55e-896a-5097-add8-df0edd5d3331",
+      "input": {
+        "orderId": "48213"
+      },
+      "errorMessage": "Timeout after 5000 ms calling https://orders.internal/api/orders/48213"
+    },
+    {
+      "type": "observation",
+      "id": "1fba0f7b-73a9-5d92-8c79-64f0fbab937b",
+      "traceId": "14eca5eb-2b1c-50bf-8599-483f7de4d8fa",
+      "observationType": "generation",
+      "name": "final-answer",
+      "startTime": "2026-12-22T09:28:07.300000Z",
+      "endTime": "2026-12-22T09:28:12.100000Z",
+      "status": "success",
+      "parentObservationId": "b79cf55e-896a-5097-add8-df0edd5d3331",
+      "provider": "openai",
+      "model": "gpt-4o-mini",
+      "input": [
+        {
+          "role": "user",
+          "contents": [
+            {
+              "text": "What is the status of order 48213?"
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "contents": [
+            {
+              "$type": "functionResult",
+              "callId": "call_7",
+              "result": {
+                "error": "Timeout after 5000 ms"
+              }
+            }
+          ]
+        }
+      ],
+      "output": [
+        {
+          "role": "assistant",
+          "contents": [
+            {
+              "text": "I could not reach the order system just now, so I cannot confirm the status of order 48213. Please try again in a few minutes."
+            }
+          ]
+        }
+      ],
+      "modelParameters": {
+        "temperature": 0.2,
+        "maxOutputTokens": 512
+      },
+      "usage": {
+        "inputTokens": 118,
+        "outputTokens": 29
+      }
+    }
+  ]
+}

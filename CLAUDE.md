@@ -71,6 +71,12 @@ dotnet user-secrets set "OpenAI:ApiKey" "<openai key>" --project $S
 dotnet user-secrets set "OpenAI:Endpoint" "http://localhost:11434/v1" --project $S
 dotnet user-secrets set "OpenAI:Model" "llama3.2" --project $S
 dotnet run --project $S
+
+# Demo data: 8 traces (nested steps, tool calls, errors, a local model) for dashboard work and demos.
+# One command, any project API key. Idempotent (fixed ids): sending it twice changes nothing.
+curl -sS -X POST http://localhost:5080/api/v1/ingest -H "x-api-key: $LLMOBS_API_KEY" -H "Content-Type: application/json" --data-binary @samples/demo-data/demo-traces.json
+# Reply: {"accepted":29,"rejected":[]}. The key is the one the dev server printed (see above). To pull it from the sample's secrets:
+#   LLMOBS_API_KEY=$(dotnet user-secrets list --project $S | sed -n 's/^LlmObservability:ApiKey = //p')
 ```
 
 ## Layout
