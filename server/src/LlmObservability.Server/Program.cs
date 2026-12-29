@@ -53,6 +53,7 @@ app.MapAdminAuthEndpoints();
 app.MapIngestionEndpoints();
 app.MapTraceQueryEndpoints();
 app.MapProjectQueryEndpoints();
+app.MapMetricsQueryEndpoints();
 app.MapApiDocumentation();
 
 app.WarnIfExampleAdminPassword();

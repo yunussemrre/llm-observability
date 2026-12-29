@@ -60,7 +60,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 ## H4: Cost + Overview
 - [x] **#23 `feat(server): ModelPrice seed and cost calculation`**: pattern match (most specific wins), `ValidFrom`, client-sent cost as an override. Done: `Pricing/CostCalculator`, 9 seeded prices (OpenAI, Claude; verify before release), cost filled in `IngestionWriter`, optional `cost` on the wire, price columns renamed to `..._per_1m`.
   AC: unit tests for matching, date validity and the override.
-- [ ] **#24 `feat(server): metrics overview, timeseries and models endpoints`**: totals, error rate, avg/p95 latency (`percentile_cont`), daily series grouped by model.
+- [x] **#24 `feat(server): metrics overview, timeseries and models endpoints`**: totals, error rate, avg/p95 latency (`percentile_cont`), daily series grouped by model. Done: `GET /api/v1/metrics/overview|timeseries|models` (`projectId` required, `from`/`to` default to the last 30 days, UTC days, generations only for the model views).
   AC: tests against known seeded data.
 - [ ] **#25 `feat(web): overview page with KPI cards and charts`**: Recharts, per-model breakdown, top 10 most expensive traces.
   AC: date range changes refetch the data. Loading and empty states are designed.
