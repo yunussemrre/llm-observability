@@ -190,7 +190,12 @@ function OverviewBody({ projectId, range }: { projectId: string; range: RangeId 
           error={timeseries.error?.message}
           onRetry={() => void timeseries.refetch()}
         >
-          <UsageChart rows={calls.rows} models={calls.models} metric="calls" />
+          <UsageChart
+            rows={calls.rows}
+            models={calls.models}
+            metric="calls"
+            colorOrder={cost.models}
+          />
         </OverviewSection>
       </div>
 

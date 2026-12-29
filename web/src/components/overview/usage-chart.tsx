@@ -30,13 +30,18 @@ export function UsageChart({
   rows,
   models,
   metric,
+  colorOrder = models,
 }: {
   rows: DayRow[];
   models: string[];
   metric: "cost" | "calls";
+  /** Models in a fixed order, so a model keeps its color in every chart. */
+  colorOrder?: string[];
 }) {
   const format = (value: number) =>
     metric === "cost" ? (value === 0 ? "$0" : formatCost(value)) : formatCount(value);
+
+  const colorIndex = (model: string) => Math.max(0, colorOrder.indexOf(model));
 
   return (
     <div className="h-64 w-full">
@@ -52,12 +57,12 @@ export function UsageChart({
           />
           <Tooltip formatter={(value) => format(Number(value))} />
           <Legend />
-          {models.map((model, index) => (
+          {models.map((model) => (
             <Bar
               key={model}
               dataKey={model}
               stackId="usage"
-              fill={COLORS[index % COLORS.length]}
+              fill={COLORS[colorIndex(model) % COLORS.length]}
               isAnimationActive={false}
             />
           ))}
