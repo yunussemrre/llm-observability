@@ -59,7 +59,7 @@ public sealed class IngestionValidatorTests
         Assert.Equal(460, observation.TotalTokens);
         Assert.Equal(500, observation.DurationMs);
         Assert.Equal("""[{ "role": "user", "content": "hi" }]""", observation.Input);
-        Assert.Null(observation.Cost); // calculated by the server later (#23)
+        Assert.Null(observation.Cost); // calculated by the server when it is written
     }
 
     [Fact]
@@ -93,6 +93,29 @@ public sealed class IngestionValidatorTests
 
         Assert.Null(result.Item);
         Assert.Contains(expectedReason, result.Error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Observation_cost_sent_by_the_client_is_kept_as_an_override()
+    {
+        var result = Validate($$"""
+            { "type": "observation", "id": "{{ObservationId}}", "traceId": "{{TraceId}}",
+              "observationType": "generation", "startTime": "2026-12-09T09:00:00Z", "cost": 0.0123 }
+            """);
+
+        Assert.Equal(0.0123m, Assert.IsType<ObservationIngestionItem>(result.Item).Observation.Cost);
+    }
+
+    [Fact]
+    public void Negative_observation_cost_is_rejected()
+    {
+        var result = Validate($$"""
+            { "type": "observation", "id": "{{ObservationId}}", "traceId": "{{TraceId}}",
+              "observationType": "generation", "startTime": "2026-12-09T09:00:00Z", "cost": -1 }
+            """);
+
+        Assert.Null(result.Item);
+        Assert.Contains("'cost' must not be negative", result.Error, StringComparison.Ordinal);
     }
 
     [Fact]

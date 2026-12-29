@@ -2,7 +2,7 @@ namespace LlmObservability.Server.Domain;
 
 /// <summary>
 /// Price of a model, used by the server to calculate observation cost.
-/// Seed data and matching logic come in roadmap #23.
+/// Matching and cost math live in <c>Pricing/CostCalculator</c>; seed rows in <c>ModelPriceConfiguration</c>.
 /// </summary>
 public sealed class ModelPrice
 {

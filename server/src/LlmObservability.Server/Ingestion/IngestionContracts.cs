@@ -85,6 +85,9 @@ internal sealed class ObservationItemDto : BatchItemDto
 
     public UsageDto? Usage { get; init; }
 
+    /// <summary>Optional cost in USD. When sent it overrides the server's price-table calculation.</summary>
+    public decimal? Cost { get; init; }
+
     public string? Status { get; init; }
 
     public string? ErrorMessage { get; init; }

@@ -98,6 +98,11 @@ internal static partial class IngestionValidator
             errors.Add("'usage' token counts must not be negative.");
         }
 
+        if (dto.Cost < 0)
+        {
+            errors.Add("'cost' must not be negative.");
+        }
+
         if (errors.Count > 0)
         {
             return ItemValidationResult.Fail(id, string.Join(" ", errors));
@@ -125,6 +130,7 @@ internal static partial class IngestionValidator
             InputTokens = inputTokens,
             OutputTokens = outputTokens,
             TotalTokens = inputTokens is null && outputTokens is null ? null : (inputTokens ?? 0) + (outputTokens ?? 0),
+            Cost = dto.Cost,
             Status = status!.Value,
             ErrorMessage = dto.ErrorMessage,
             Metadata = RawJson(dto.Metadata),

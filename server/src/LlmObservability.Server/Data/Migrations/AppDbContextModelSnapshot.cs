@@ -91,7 +91,7 @@ namespace LlmObservability.Server.Data.Migrations
                     b.Property<decimal>("InputPricePer1M")
                         .HasPrecision(18, 6)
                         .HasColumnType("numeric(18,6)")
-                        .HasColumnName("input_price_per1m");
+                        .HasColumnName("input_price_per_1m");
 
                     b.Property<string>("ModelPattern")
                         .IsRequired()
@@ -102,7 +102,7 @@ namespace LlmObservability.Server.Data.Migrations
                     b.Property<decimal>("OutputPricePer1M")
                         .HasPrecision(18, 6)
                         .HasColumnType("numeric(18,6)")
-                        .HasColumnName("output_price_per1m");
+                        .HasColumnName("output_price_per_1m");
 
                     b.Property<DateTime>("ValidFrom")
                         .HasColumnType("timestamp with time zone")
@@ -115,6 +115,89 @@ namespace LlmObservability.Server.Data.Migrations
                         .HasDatabaseName("ix_model_prices_model_pattern_valid_from");
 
                     b.ToTable("model_prices", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000001"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.15m,
+                            ModelPattern = "gpt-4o-mini*",
+                            OutputPricePer1M = 0.60m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000002"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.50m,
+                            ModelPattern = "gpt-4o*",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000003"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.10m,
+                            ModelPattern = "gpt-4.1-nano*",
+                            OutputPricePer1M = 0.40m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000004"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.40m,
+                            ModelPattern = "gpt-4.1-mini*",
+                            OutputPricePer1M = 1.60m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000005"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-4.1*",
+                            OutputPricePer1M = 8.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000006"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.10m,
+                            ModelPattern = "o4-mini*",
+                            OutputPricePer1M = 4.40m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000007"),
+                            Currency = "USD",
+                            InputPricePer1M = 3.00m,
+                            ModelPattern = "claude-sonnet-4*",
+                            OutputPricePer1M = 15.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000008"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.00m,
+                            ModelPattern = "claude-haiku-4-5*",
+                            OutputPricePer1M = 5.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000009"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-4-5*",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        });
                 });
 
             modelBuilder.Entity("LlmObservability.Server.Domain.Observation", b =>

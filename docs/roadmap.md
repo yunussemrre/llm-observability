@@ -58,7 +58,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: renders nested observations and error observations correctly.
 
 ## H4: Cost + Overview
-- [ ] **#23 `feat(server): ModelPrice seed and cost calculation`**: pattern match (most specific wins), `ValidFrom`, client-sent cost as an override.
+- [x] **#23 `feat(server): ModelPrice seed and cost calculation`**: pattern match (most specific wins), `ValidFrom`, client-sent cost as an override. Done: `Pricing/CostCalculator`, 9 seeded prices (OpenAI, Claude; verify before release), cost filled in `IngestionWriter`, optional `cost` on the wire, price columns renamed to `..._per_1m`.
   AC: unit tests for matching, date validity and the override.
 - [ ] **#24 `feat(server): metrics overview, timeseries and models endpoints`**: totals, error rate, avg/p95 latency (`percentile_cont`), daily series grouped by model.
   AC: tests against known seeded data.
@@ -96,4 +96,3 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Forwarded headers (`X-Forwarded-For`) behind the Next.js proxy / a reverse proxy, so the login rate limit is per real client IP. Only trust known proxies.
 - Config switch to turn off `/openapi` and `/scalar` (they are on in every environment today), if self-hosters ask for it.
 - Faster ingestion writes: today each item is one `INSERT ... ON CONFLICT` inside one transaction per group. If profiles show it, batch them (`NpgsqlBatch`, or `COPY` into a temp table + one upsert).
-- Rename price columns to `input_price_per_1m` / `output_price_per_1m` (snake_case currently produces `..._per1m`). Consider in #23.

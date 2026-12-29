@@ -1,5 +1,6 @@
 using LlmObservability.Server.Data;
 using LlmObservability.Server.Domain;
+using LlmObservability.Server.Pricing;
 using Microsoft.EntityFrameworkCore;
 
 namespace LlmObservability.Server.Ingestion;
@@ -16,6 +17,16 @@ internal sealed class IngestionWriter(AppDbContext db, ILogger<IngestionWriter> 
         var traces = items.OfType<TraceIngestionItem>().Select(i => i.Trace).ToList();
         var observations = items.OfType<ObservationIngestionItem>().Select(i => i.Observation).ToList();
         var skipped = 0;
+
+        // Cost comes from the price table unless the client sent one (#23). One query for the whole group.
+        if (observations.Any(o => o.Cost is null && o.Model is not null))
+        {
+            var prices = await db.ModelPrices.AsNoTracking().ToListAsync(ct);
+            foreach (var observation in observations)
+            {
+                CostCalculator.Apply(observation, prices);
+            }
+        }
 
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
 

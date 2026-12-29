@@ -169,6 +169,7 @@ public sealed class IngestionWriterTests(PostgresFixture postgres)
         failed.Status = ObservationStatus.Error;
         failed.InputTokens = null;
         failed.Cost = null;
+        failed.Model = "llama3.2"; // no price for it, so its cost stays null (counts as 0 in the total)
 
         await WriteAsync(connectionString, [
             new TraceIngestionItem(trace),
@@ -185,6 +186,55 @@ public sealed class IngestionWriterTests(PostgresFixture postgres)
         Assert.Equal(10, afterError.TotalInputTokens); // null tokens/cost count as 0
         Assert.Equal(0.0001m, afterError.TotalCost);
         Assert.False(afterFix.HasError);
+    }
+
+    [Fact]
+    public async Task Observation_without_cost_gets_it_from_the_seeded_price_table_and_the_trace_total_follows()
+    {
+        var (connectionString, projectId, _) = await CreateDatabaseAsync();
+        var trace = NewTrace(projectId);
+        var observation = NewObservation(projectId, trace.Id);
+        observation.Cost = null;
+        observation.Model = "gpt-4o-mini-2024-07-18";
+        observation.InputTokens = 1000;
+        observation.OutputTokens = 500;
+
+        await WriteAsync(connectionString, [new TraceIngestionItem(trace), new ObservationIngestionItem(observation)]);
+
+        await using var db = PostgresFixture.CreateContext(connectionString);
+        Assert.Equal(0.00045m, (await db.Observations.SingleAsync(Ct)).Cost);
+        Assert.Equal(0.00045m, (await db.Traces.SingleAsync(Ct)).TotalCost);
+    }
+
+    [Fact]
+    public async Task Observation_with_a_client_sent_cost_keeps_it()
+    {
+        var (connectionString, projectId, _) = await CreateDatabaseAsync();
+        var trace = NewTrace(projectId);
+        var observation = NewObservation(projectId, trace.Id);
+        observation.Model = "gpt-4o-mini";
+        observation.Cost = 0.5m;
+
+        await WriteAsync(connectionString, [new TraceIngestionItem(trace), new ObservationIngestionItem(observation)]);
+
+        await using var db = PostgresFixture.CreateContext(connectionString);
+        Assert.Equal(0.5m, (await db.Observations.SingleAsync(Ct)).Cost);
+    }
+
+    [Fact]
+    public async Task Observation_of_an_unpriced_model_stays_without_cost()
+    {
+        var (connectionString, projectId, _) = await CreateDatabaseAsync();
+        var trace = NewTrace(projectId);
+        var observation = NewObservation(projectId, trace.Id);
+        observation.Model = "llama3.2";
+        observation.Cost = null;
+
+        await WriteAsync(connectionString, [new TraceIngestionItem(trace), new ObservationIngestionItem(observation)]);
+
+        await using var db = PostgresFixture.CreateContext(connectionString);
+        Assert.Null((await db.Observations.SingleAsync(Ct)).Cost);
+        Assert.Equal(0m, (await db.Traces.SingleAsync(Ct)).TotalCost);
     }
 
     internal static Trace NewTrace(Guid projectId, Guid? id = null) => new()
