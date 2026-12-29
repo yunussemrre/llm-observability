@@ -11,6 +11,8 @@ namespace LlmObservability.Server.Query;
 internal static class MetricsQueryEndpoints
 {
     public static readonly TimeSpan DefaultRange = TimeSpan.FromDays(30);
+    public const int DefaultTopTraces = 10;
+    public const int MaxTopTraces = 50;
 
     private const string RangeDescription =
         "`from` (inclusive) and `to` (exclusive) are timestamps with an offset; they default to the last 30 days.";
@@ -50,7 +52,58 @@ internal static class MetricsQueryEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status401Unauthorized);
 
+        app.MapGet("/api/v1/metrics/top-traces", GetTopTracesAsync)
+            .RequireAuthorization(AdminAuthenticationDefaults.Policy)
+            .WithTags("Metrics")
+            .WithSummary("The most expensive traces")
+            .WithDescription(
+                $"Traces with a cost, most expensive first (ties: newest first). `limit` is 1 to {MaxTopTraces}, default 10. " +
+                "Same item shape as the trace list. " + RangeDescription)
+            .Produces<IReadOnlyList<TraceListItem>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized);
+
         return app;
+    }
+
+    private static async Task<IResult> GetTopTracesAsync(
+        AppDbContext db, TimeProvider time, Guid? projectId, DateTimeOffset? from, DateTimeOffset? to, int? limit, CancellationToken ct)
+    {
+        if (!TryResolveRange(time, projectId, from, to, out var range, out var error))
+        {
+            return error;
+        }
+
+        var take = limit ?? DefaultTopTraces;
+        if (take is < 1 or > MaxTopTraces)
+        {
+            return Bad($"'limit' must be between 1 and {MaxTopTraces}.");
+        }
+
+        var (project, start, end) = range;
+
+        var rows = await db.Traces.AsNoTracking()
+            .Where(t => t.ProjectId == project && t.StartTime >= start && t.StartTime < end && t.TotalCost > 0)
+            .OrderByDescending(t => t.TotalCost)
+            .ThenByDescending(t => t.StartTime)
+            .ThenByDescending(t => t.Id)
+            .Take(take)
+            .Select(t => new TraceListItem(
+                t.Id,
+                t.Name,
+                t.StartTime,
+                t.EndTime,
+                t.DurationMs,
+                t.UserId,
+                t.SessionId,
+                t.Tags,
+                t.TotalInputTokens,
+                t.TotalOutputTokens,
+                t.TotalCost,
+                t.HasError))
+            .ToListAsync(ct);
+
+        return Results.Ok(rows);
     }
 
     private static async Task<IResult> GetOverviewAsync(

@@ -147,10 +147,32 @@ public sealed class MetricsTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(500, models[0].P95LatencyMs);
     }
 
+    [Fact]
+    public async Task Top_traces_are_the_most_expensive_first_and_respect_limit_and_range()
+    {
+        var top = await GetAsync<List<TraceListItem>>("top-traces");
+        var limited = await GetAsync<List<TraceListItem>>("top-traces", "limit=2");
+        var day2Only = await GetAsync<List<TraceListItem>>("top-traces", "from=2026-12-02T00:00:00Z");
+
+        Assert.Equal([0.4m, 0.3m, 0.2m, 0.1m], top.Select(t => t.TotalCost)); // the foreign 9.0 trace is not listed
+        Assert.Equal([0.4m, 0.3m], limited.Select(t => t.TotalCost));
+        Assert.Equal([0.4m, 0.3m], day2Only.Select(t => t.TotalCost));
+    }
+
+    [Fact]
+    public async Task Top_traces_limit_out_of_range_returns_400()
+    {
+        using var response = await _client!.GetAsync(
+            new Uri($"/api/v1/metrics/top-traces?projectId={_projectId}&limit=0", UriKind.Relative), Ct);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
     [Theory]
     [InlineData("overview")]
     [InlineData("timeseries")]
     [InlineData("models")]
+    [InlineData("top-traces")]
     public async Task Invalid_range_returns_400_and_missing_project_returns_400(string endpoint)
     {
         using var reversed = await _client!.GetAsync(
