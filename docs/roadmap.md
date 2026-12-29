@@ -70,11 +70,11 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 ## H5: Release
 - [x] **#27 `chore(deploy): Dockerfiles for server and web + full compose`**: multi-stage Alpine images, non-root, health checks; web starts after a healthy server. Data Protection keys live in PostgreSQL (ADR 0011), a clean install gets a "Default" project (ADR 0010 update). PostgreSQL is published on 127.0.0.1 only.
   AC: on a clean machine `docker compose up` → dashboard at http://localhost:3000. Migrations run automatically.
-- [ ] **#28 `ci: full pipeline (dotnet + web)`**
+- [ ] **#28 `ci: full pipeline (dotnet + web)`**: jobs done, including a Docker job that builds the images and signs in through the compose stack. Open: make the checks required on `main` (GitHub setting).
   AC: required checks on PRs (build, test, lint, typecheck).
 - [ ] **#29 `ci(sdk): NuGet publish on tag`**
   AC: pushing a `v*` tag publishes the package + symbols. The API key is stored in repo secrets.
-- [ ] **#30 `docs: README quickstart, architecture diagram, demo GIF`**
+- [ ] **#30 `docs: README quickstart, architecture diagram, demo GIF`**: written (`docs/images/demo.gif`). Open: one person follows the quickstart from zero. The first image build alone took 7 minutes on a slow connection.
   AC: a new user goes from zero to seeing a trace in 5 minutes by following the README.
 - [ ] **#31 `chore: v0.1.0 release`**
   AC: every item of the brief's Definition of Done is checked. GitHub release + NuGet 0.1.0.

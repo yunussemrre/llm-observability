@@ -68,7 +68,7 @@ public sealed class SupportService(IChatClient chat, ILlmTracer tracer)
 A background service sends recorded calls to `POST {Endpoint}/api/v1/ingest` in batches: when `MaxBatchSize` items are waiting, or `FlushInterval` after the first one, whichever comes first. When the app stops, what is still queued is sent (for at most 5 seconds).
 
 - The app must run on the .NET generic host (ASP.NET Core, `Host.CreateApplicationBuilder`, worker services); that is what starts the background service.
-- If the server can't be reached or answers with an error, the batch is dropped and a warning is logged (at most once every 30 seconds). Retries come in a later version.
+- Network errors, timeouts and HTTP 408, 429 and 5xx are retried up to 3 times with growing waits (1 s, 2 s, 4 s, or what `Retry-After` says, at most 30 s). After that, or on any other error such as a wrong API key, the batch is dropped and a warning is logged (at most once every 30 seconds).
 - A batch over the server's size limit (HTTP 413) is split in half and resent; a single item that is still too big (usually a huge prompt) is dropped.
 - The SDK uses a named `HttpClient`. To add a proxy or a handler:
 

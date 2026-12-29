@@ -11,4 +11,4 @@ curl -sS -X POST http://localhost:5080/api/v1/ingest -H "x-api-key: $LLMOBS_API_
 ```
 
 The ids are fixed, so sending it again does not create duplicates. `DemoDataTests` in the server tests keep the file valid
-when the ingestion contract changes. Cost is empty on purpose: prices arrive with roadmap #23.
+when the ingestion contract changes. Costs are not in the file: the server calculates them from its price list.
