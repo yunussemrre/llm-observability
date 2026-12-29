@@ -27,6 +27,9 @@ public sealed class PostgresFixture : IAsyncLifetime
         var builder = new NpgsqlConnectionStringBuilder(_container.GetConnectionString())
         {
             Database = $"test_{Guid.NewGuid():N}",
+            // Every test has its own database, so its pool is never reused: idle connections would only pile up
+            // until PostgreSQL refuses new ones ("53300: sorry, too many clients already", max_connections = 100).
+            Pooling = false,
         };
         return builder.ConnectionString;
     }
