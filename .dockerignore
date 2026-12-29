@@ -1,0 +1,10 @@
+# Only the server image is built from the repository root (web/ has its own context).
+# Everything is excluded first, so secrets and local files can never end up in an image layer.
+*
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!.editorconfig
+!server/src
+**/bin
+**/obj

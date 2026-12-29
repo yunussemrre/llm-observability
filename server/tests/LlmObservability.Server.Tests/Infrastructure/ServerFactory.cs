@@ -1,4 +1,5 @@
 using LlmObservability.Server.Ingestion;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -53,6 +54,12 @@ public sealed class ServerFactory(
 
         builder.ConfigureTestServices(services =>
         {
+            if (connectionString is null)
+            {
+                // The session cookie keys normally live in the database; without one, keep them in memory.
+                services.AddSingleton<IDataProtectionProvider, EphemeralDataProtectionProvider>();
+            }
+
             if (timeProvider is not null)
             {
                 // Registered after the app's own services, so it replaces TimeProvider.System.

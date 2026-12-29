@@ -21,3 +21,8 @@ Alternatives:
 - Production and Docker defaults are unchanged (switch off).
 - Not a security hole by itself: it only runs when the switch is on and the database is empty.
 - Can be removed or kept as a convenience once #26 exists.
+
+## Update (2026-12-29, roadmap #27)
+There is no screen to create a project yet, so a clean Docker install would have nothing to open. The switch is now split:
+- `Bootstrap:CreateDefaultProject` only creates the project. On in development **and in `deploy/docker-compose.yml`**.
+- `Bootstrap:PrintApiKey` also creates a key and prints it. On in development only: Docker stores console output in log files. Docker users create the key on the Settings page.

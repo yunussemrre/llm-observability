@@ -5,6 +5,8 @@ import type { NextConfig } from "next";
 const apiBaseUrl = process.env.API_BASE_URL ?? "http://localhost:5080";
 
 const nextConfig: NextConfig = {
+  // Self-contained server for the Docker image (web/Dockerfile).
+  output: "standalone",
   // Agent instructions live in the repo root CLAUDE.md; do not let `next dev` generate a second file.
   agentRules: false,
   experimental: { agentUpgrade: false },

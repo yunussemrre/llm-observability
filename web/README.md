@@ -16,6 +16,10 @@ npm run format       # Prettier (with the Tailwind class sorter)
 - **TypeScript 6.0.3, not 7.x:** `typescript-eslint` and `eslint-config-next` declare `typescript: >=4.8.4 <6.1.0` in `peerDependencies`. 6.0.3 is the newest version in that range. Move to 7 when both widen it.
 - **ESLint 9.39.x, not 10:** `eslint-plugin-react` and `eslint-plugin-import` (dependencies of `eslint-config-next`) do not list ESLint 10 as a peer yet. npm prints a "no longer supported" notice for 9.x; revisit when the plugins support 10.
 
+## Docker
+
+`Dockerfile` builds the standalone output. Next.js writes the `/api` rewrite target into the build, so `API_BASE_URL` is a **build argument** (default `http://server:8080`, the compose service). Changing only the environment variable of a running container has no effect on the rewrite.
+
 ## Windows note
 
 Vitest fails with "failed to find the runner" when the shell's current directory is spelled with a lowercase drive letter (`c:\...`). Start the terminal in `C:\...` (uppercase). CI runs on Linux and is not affected.

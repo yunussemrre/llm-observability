@@ -30,4 +30,4 @@ Alternatives:
 - No user management, password reset or roles. Changing the password means changing the env var and restarting.
 - The dashboard must be served through the Next.js proxy (or the same origin) for the cookie to work.
 - Behind the proxy every login comes from the proxy's IP, so the rate limit is effectively global until forwarded headers are configured. Acceptable for a single admin.
-- The cookie is encrypted with ASP.NET Core Data Protection keys. Without persisted keys a restart (e.g. a new container) signs the admin out.
+- The cookie is encrypted with ASP.NET Core Data Protection keys. They are stored in PostgreSQL, so a restart or a new container does not sign the admin out (ADR 0011).

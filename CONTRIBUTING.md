@@ -7,7 +7,7 @@ Thanks for your interest! The project is in early development. Issues and ideas 
 2. Start PostgreSQL:
    ```bash
    cp deploy/.env.example deploy/.env
-   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --wait
+   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --wait postgres
    ```
 3. Build and test:
    ```bash

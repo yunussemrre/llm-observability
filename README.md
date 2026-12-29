@@ -26,8 +26,15 @@ LLM features are a black box: which prompt produced which answer, how much it co
 | [`server`](server) | ASP.NET Core + EF Core + PostgreSQL: ingestion API and query API |
 | [`web`](web) | Next.js dashboard |
 | [`samples`](samples) | Console app using the SDK |
-| [`deploy`](deploy) | docker-compose |
+| [`deploy`](deploy) | docker-compose: PostgreSQL, server and dashboard |
 | [`docs`](docs) | [Architecture](docs/architecture.md), [ADRs](docs/decisions), [roadmap](docs/roadmap.md) |
+
+## Run it with Docker
+```bash
+cp deploy/.env.example deploy/.env   # change the passwords
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build --wait
+```
+Open http://localhost:3000, sign in with `ADMIN_USERNAME` / `ADMIN_PASSWORD` and create an API key under Settings. Apps send their traces to http://localhost:5080. Database migrations run on startup.
 
 ## Development
 Requirements: .NET SDK 10.0.405+, Docker, Node 24 (for the dashboard, later).

@@ -68,7 +68,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: a new key works for ingestion right away, and a revoked key gets 401.
 
 ## H5: Release
-- [ ] **#27 `chore(deploy): Dockerfiles for server and web + full compose`**
+- [x] **#27 `chore(deploy): Dockerfiles for server and web + full compose`**: multi-stage Alpine images, non-root, health checks; web starts after a healthy server. Data Protection keys live in PostgreSQL (ADR 0011), a clean install gets a "Default" project (ADR 0010 update). PostgreSQL is published on 127.0.0.1 only.
   AC: on a clean machine `docker compose up` → dashboard at http://localhost:3000. Migrations run automatically.
 - [ ] **#28 `ci: full pipeline (dotnet + web)`**
   AC: required checks on PRs (build, test, lint, typecheck).
@@ -92,7 +92,8 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 - Cache API key lookups in memory (short TTL) if the per-request DB lookup ever shows up in profiles. Trade-off: a revoked key keeps working until the cache entry expires.
 - Return RFC 7807 ProblemDetails bodies for 401/4xx responses (consider together with ingestion errors in #5).
 - `/health` should also check the database (e.g. ASP.NET Core health checks with a DbContext check). Today it returns "ok" even when Postgres is down.
-- Persist ASP.NET Core Data Protection keys (volume or database) so a server restart doesn't sign the admin out. Decide in #27 together with the Docker setup.
+- Create and rename projects in the dashboard (today only the "Default" project from the first start exists).
+- Resolve the `/api` proxy target of the web image at runtime instead of build time, needed if prebuilt images are published.
 - Forwarded headers (`X-Forwarded-For`) behind the Next.js proxy / a reverse proxy, so the login rate limit is per real client IP. Only trust known proxies.
 - Config switch to turn off `/openapi` and `/scalar` (they are on in every environment today), if self-hosters ask for it.
 - Faster ingestion writes: today each item is one `INSERT ... ON CONFLICT` inside one transaction per group. If profiles show it, batch them (`NpgsqlBatch`, or `COPY` into a temp table + one upsert).

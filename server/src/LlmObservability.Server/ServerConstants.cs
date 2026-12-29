@@ -21,9 +21,15 @@ internal static class ServerConstants
     public const string MigrateOnStartupKey = "Database:MigrateOnStartup";
 
     /// <summary>
-    /// Config switch (dev only): on an empty database, create a "Default" project and one API key and print it once.
+    /// Config switch: on an empty database, create a "Default" project. On in Development and in the self-host Docker setup.
     /// </summary>
     public const string BootstrapDefaultProjectKey = "Bootstrap:CreateDefaultProject";
+
+    /// <summary>
+    /// Config switch (dev only): also create an API key for the default project and print it once. Never turn it on in
+    /// Docker: container output is stored in log files.
+    /// </summary>
+    public const string BootstrapPrintApiKeyKey = "Bootstrap:PrintApiKey";
 
     /// <summary>Config key for the ingestion queue size (items). Env var: <c>Ingestion__QueueCapacity</c>.</summary>
     public const string IngestionQueueCapacityKey = "Ingestion:QueueCapacity";

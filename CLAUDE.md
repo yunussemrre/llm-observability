@@ -32,9 +32,11 @@ Roadmap / issue list: [docs/roadmap.md](docs/roadmap.md). Decisions: [docs/decis
 dotnet build LlmObservability.slnx
 dotnet test --solution LlmObservability.slnx        # MTP mode: --solution is required
 
-# Local Postgres
+# Local Postgres (development: server and web run outside Docker)
 cp deploy/.env.example deploy/.env                  # first time only
-docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --wait
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --wait postgres
+# Full stack in Docker (postgres + server + web, http://localhost:3000). Stop the local server and web first (same ports, same database volume).
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build --wait
 docker compose -f deploy/docker-compose.yml --env-file deploy/.env down
 
 # Web (from web/; open the terminal in C:\... with an UPPERCASE drive letter on Windows, see web/README.md)
@@ -85,7 +87,7 @@ curl -sS -X POST http://localhost:5080/api/v1/ingest -H "x-api-key: $LLMOBS_API_
 - `samples/`: console app using the SDK
 - `web/`: Next.js dashboard (from roadmap #19)
 - `evaluator/`: Phase 4, README only
-- `deploy/`: docker-compose, `.env.example`
+- `deploy/`: docker-compose, `.env.example`. Dockerfiles: `server/Dockerfile` (context: repo root, allow-list `.dockerignore`), `web/Dockerfile` (context: `web/`; `API_BASE_URL` is a build argument because Next.js fixes the `/api` rewrite at build time)
 - `docs/`: architecture, ADRs, roadmap
 
 ## Code conventions

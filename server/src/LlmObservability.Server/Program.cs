@@ -6,6 +6,7 @@ using LlmObservability.Server.Ingestion;
 using LlmObservability.Server.Query;
 using LlmObservability.Server.OpenApi;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.DataProtection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +27,11 @@ builder.Services.AddApiDocumentation();
 // Authentication: "who is calling?" SDKs prove it with x-api-key, the dashboard admin with a session cookie.
 // No default scheme: every endpoint names the scheme it accepts through its policy.
 builder.Services.AddAdminOptions();
+// The session cookie is encrypted with these keys. In the database they survive a restart or a new container (ADR 0011).
+// The fixed name keeps old cookies readable when the app runs from another folder.
+builder.Services.AddDataProtection()
+    .SetApplicationName(ServerConstants.ServiceName)
+    .PersistKeysToDbContext<AppDbContext>();
 builder.Services.AddAuthentication()
     .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(ApiKeyAuthenticationDefaults.Scheme, configureOptions: null)
     .AddAdminCookie();
@@ -61,6 +67,6 @@ app.WarnIfExampleAdminPassword();
 
 // Runs before the server listens, so no request ever sees an outdated schema.
 await app.MigrateDatabaseIfEnabledAsync();
-await DevBootstrap.RunIfEnabledAsync(app);
+await DefaultProjectBootstrap.RunIfEnabledAsync(app);
 
 await app.RunAsync();

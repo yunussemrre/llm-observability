@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using LlmObservability.Server.Auth;
 using LlmObservability.Server.Tests.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 
 namespace LlmObservability.Server.Tests.Auth;
 
@@ -82,6 +83,30 @@ public sealed class AdminAuthenticationTests(PostgresFixture postgres)
 
         Assert.Equal(HttpStatusCode.NoContent, logout.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, me.StatusCode);
+    }
+
+    [Fact]
+    public async Task Session_survives_a_server_restart()
+    {
+        var connectionString = await postgres.CreateMigratedDatabaseAsync(Ct);
+        string cookie;
+        await using (var first = new ServerFactory(connectionString))
+        {
+            using var client = first.CreateClient();
+            using var login = await LoginAsync(client, ServerFactory.AdminUsername, ServerFactory.AdminPassword);
+            cookie = Assert.Single(login.Headers.GetValues("Set-Cookie")).Split(';')[0];
+        }
+
+        await using var restarted = new ServerFactory(connectionString);
+        using var sameBrowser = restarted.CreateClient();
+        sameBrowser.DefaultRequestHeaders.Add("Cookie", cookie);
+        using var me = await sameBrowser.GetAsync(MeUrl, Ct);
+
+        Assert.Equal(HttpStatusCode.OK, me.StatusCode);
+
+        // The keys must really come from the database, not from a folder both servers happen to share.
+        await using var db = PostgresFixture.CreateContext(connectionString);
+        Assert.NotEmpty(await db.DataProtectionKeys.ToListAsync(Ct));
     }
 
     [Fact]
