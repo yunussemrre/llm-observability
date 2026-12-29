@@ -36,6 +36,19 @@ export type ModelUsage = {
   p95LatencyMs: number | null;
 };
 
+export type UserUsage = {
+  /** Null for traces that did not set a user id. */
+  userId: string | null;
+  traceCount: number;
+  errorTraceCount: number;
+  inputTokens: number;
+  outputTokens: number;
+  cost: number;
+  lastSeen: string;
+};
+
+export const NO_USER = "(no user)";
+
 export const RANGES = [
   { id: "7d", days: 7, label: "Last 7 days" },
   { id: "30d", days: 30, label: "Last 30 days" },
@@ -95,6 +108,10 @@ export async function fetchTopTraces(projectId: string, range: RangeId): Promise
   return (
     await apiFetch(metricsUrl("top-traces", projectId, range, { limit: "10" }))
   ).json() as Promise<TraceListItem[]>;
+}
+
+export async function fetchUsers(projectId: string, range: RangeId): Promise<UserUsage[]> {
+  return (await apiFetch(metricsUrl("users", projectId, range))).json() as Promise<UserUsage[]>;
 }
 
 export type DayRow = { day: string } & Record<string, number | string>;

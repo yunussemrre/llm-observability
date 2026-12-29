@@ -6,6 +6,7 @@ import { useMemo } from "react";
 import { KpiCards, KpiCardsSkeleton } from "@/components/overview/kpi-cards";
 import { ModelsTable } from "@/components/overview/models-table";
 import { OverviewSection } from "@/components/overview/overview-section";
+import { UsersTable } from "@/components/overview/users-table";
 import { UsageChart } from "@/components/overview/usage-chart";
 import { TracesTable } from "@/components/traces/traces-table";
 import {
@@ -14,6 +15,7 @@ import {
   fetchOverview,
   fetchTimeseries,
   fetchTopTraces,
+  fetchUsers,
   parseRange,
   pivotByDay,
   rangeFrom,
@@ -116,6 +118,10 @@ function OverviewBody({ projectId, range }: { projectId: string; range: RangeId 
     queryKey: ["metrics", "models", projectId, range],
     queryFn: () => fetchModels(projectId, range),
   });
+  const users = useQuery({
+    queryKey: ["metrics", "users", projectId, range],
+    queryFn: () => fetchUsers(projectId, range),
+  });
   const topTraces = useQuery({
     queryKey: ["metrics", "top-traces", projectId, range],
     queryFn: () => fetchTopTraces(projectId, range),
@@ -208,6 +214,17 @@ function OverviewBody({ projectId, range }: { projectId: string; range: RangeId 
         onRetry={() => void models.refetch()}
       >
         <ModelsTable models={models.data ?? []} />
+      </OverviewSection>
+
+      <OverviewSection
+        title="Users"
+        description="Usage per user id, most expensive first. Set a user id when you start a trace to see it here."
+        state={sectionState(users)}
+        empty="No traces in this period."
+        error={users.error?.message}
+        onRetry={() => void users.refetch()}
+      >
+        <UsersTable users={users.data ?? []} projectId={projectId} />
       </OverviewSection>
 
       <OverviewSection

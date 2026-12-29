@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { OverviewView } from "@/components/overview/overview-view";
-import type { MetricsOverview, ModelUsage, TimeseriesPoint } from "@/lib/metrics";
+import type { MetricsOverview, ModelUsage, TimeseriesPoint, UserUsage } from "@/lib/metrics";
 import { makeTrace } from "@/test-fixtures";
 import { renderWithQuery } from "@/test-utils";
 
@@ -63,6 +63,27 @@ const models: ModelUsage[] = [
   },
 ];
 
+const users: UserUsage[] = [
+  {
+    userId: "alice",
+    traceCount: 4,
+    errorTraceCount: 1,
+    inputTokens: 900,
+    outputTokens: 100,
+    cost: 0.5,
+    lastSeen: "2026-12-22T12:00:00Z",
+  },
+  {
+    userId: null,
+    traceCount: 2,
+    errorTraceCount: 0,
+    inputTokens: 10,
+    outputTokens: 5,
+    cost: 0,
+    lastSeen: "2026-12-21T12:00:00Z",
+  },
+];
+
 function json(body: unknown) {
   return new Response(JSON.stringify(body), {
     status: 200,
@@ -82,6 +103,7 @@ function serve(data: { overview?: MetricsOverview; top?: unknown[]; models?: Mod
     if (url.includes("/metrics/overview")) return Promise.resolve(json(data.overview ?? overview));
     if (url.includes("/metrics/timeseries")) return Promise.resolve(json(points));
     if (url.includes("/metrics/models")) return Promise.resolve(json(data.models ?? models));
+    if (url.includes("/metrics/users")) return Promise.resolve(json(users));
     if (url.includes("/metrics/top-traces")) {
       return Promise.resolve(
         json(data.top ?? [makeTrace({ id: "t1", name: "expensive-run", totalCost: 0.9 })]),
@@ -123,6 +145,12 @@ describe("OverviewView", () => {
     expect(screen.getByTestId("chart-calls")).toBeInTheDocument();
     const modelsSection = screen.getByRole("region", { name: "Models" });
     expect(within(modelsSection).getByText("gpt-4o")).toBeInTheDocument();
+    const usersSection = screen.getByRole("region", { name: "Users" });
+    expect(within(usersSection).getByRole("link", { name: "alice" })).toHaveAttribute(
+      "href",
+      "/traces?project=p1&search=alice",
+    );
+    expect(within(usersSection).getByText("(no user)")).toBeInTheDocument();
     const link = await screen.findByRole("link", { name: "expensive-run" });
     expect(link).toHaveAttribute("href", "/traces/t1?project=p1");
   });
@@ -133,7 +161,7 @@ describe("OverviewView", () => {
     await screen.findByText("120");
 
     const paths = calledPaths().filter((p) => p.includes("/metrics/"));
-    expect(paths).toHaveLength(4);
+    expect(paths).toHaveLength(5);
     for (const path of paths) {
       expect(path).toContain("projectId=p1");
       expect(path).toContain("from=");
