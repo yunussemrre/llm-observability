@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 const SNIPPET = `// appsettings.json / user-secrets
@@ -22,8 +23,11 @@ export function NoTracesYet() {
       </div>
       <pre className="bg-muted overflow-x-auto rounded-md p-4 text-xs">{SNIPPET}</pre>
       <p className="text-muted-foreground text-sm">
-        The API key belongs to this project. A development server prints one on its first start; the
-        key management page is not built yet.
+        The API key belongs to this project. Create one on the{" "}
+        <Link href="/settings" className="underline">
+          Settings
+        </Link>{" "}
+        page.
       </p>
     </div>
   );

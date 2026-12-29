@@ -7,6 +7,7 @@ import { cn } from "cn";
 const links = [
   { href: "/", label: "Overview" },
   { href: "/traces", label: "Traces" },
+  { href: "/settings", label: "Settings" },
 ];
 
 export function MainNav() {

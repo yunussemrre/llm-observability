@@ -62,9 +62,9 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: unit tests for matching, date validity and the override.
 - [x] **#24 `feat(server): metrics overview, timeseries and models endpoints`**: totals, error rate, avg/p95 latency (`percentile_cont`), daily series grouped by model. Done: `GET /api/v1/metrics/overview|timeseries|models` (`projectId` required, `from`/`to` default to the last 30 days, UTC days, generations only for the model views).
   AC: tests against known seeded data.
-- [x] **#25 `feat(web): overview page with KPI cards and charts`**: Recharts, per-model breakdown, top 10 most expensive traces.
+- [x] **#25 `feat(web): overview page with KPI cards and charts`**: Recharts, per-model breakdown, top 10 most expensive traces. Done: stacked bars per day and model, KPI cards, models table, `GET /api/v1/metrics/top-traces`; project and range (7/30/90 days) are in the URL.
   AC: date range changes refetch the data. Loading and empty states are designed.
-- [ ] **#26 `feat(web): settings page with API key management`**: project info, create a key (shown once), revoke a key. Includes the server project/key endpoints.
+- [x] **#26 `feat(web): settings page with API key management`**: project info, create a key (shown once), revoke a key. Includes the server project/key endpoints. Done: `GET/POST /api/v1/projects/{id}/api-keys`, `DELETE .../{keyId}`; revoke asks twice; the empty traces page links to Settings.
   AC: a new key works for ingestion right away, and a revoked key gets 401.
 
 ## H5: Release
