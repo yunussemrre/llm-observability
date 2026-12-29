@@ -13,6 +13,7 @@ internal static class MetricsQueryEndpoints
     public static readonly TimeSpan DefaultRange = TimeSpan.FromDays(30);
     public const int DefaultTopTraces = 10;
     public const int MaxTopTraces = 50;
+    public const int MaxUsers = 50;
 
     private const string RangeDescription =
         "`from` (inclusive) and `to` (exclusive) are timestamps with an offset; they default to the last 30 days.";
@@ -52,6 +53,17 @@ internal static class MetricsQueryEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .Produces(StatusCodes.Status401Unauthorized);
 
+        app.MapGet("/api/v1/metrics/users", GetUsersAsync)
+            .RequireAuthorization(AdminAuthenticationDefaults.Policy)
+            .WithTags("Metrics")
+            .WithSummary("Usage per user")
+            .WithDescription(
+                $"Traces, failed traces, tokens and cost per `userId` of the trace, most expensive first (at most {MaxUsers}). " +
+                "`userId` is null for traces that did not set one. " + RangeDescription)
+            .Produces<IReadOnlyList<UserUsage>>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .Produces(StatusCodes.Status401Unauthorized);
+
         app.MapGet("/api/v1/metrics/top-traces", GetTopTracesAsync)
             .RequireAuthorization(AdminAuthenticationDefaults.Policy)
             .WithTags("Metrics")
@@ -64,6 +76,36 @@ internal static class MetricsQueryEndpoints
             .Produces(StatusCodes.Status401Unauthorized);
 
         return app;
+    }
+
+    private static async Task<IResult> GetUsersAsync(
+        AppDbContext db, TimeProvider time, Guid? projectId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken ct)
+    {
+        if (!TryResolveRange(time, projectId, from, to, out var range, out var error))
+        {
+            return error;
+        }
+
+        var (project, start, end) = range;
+
+        var rows = await db.Database.SqlQuery<UserRow>(
+            $"""
+            SELECT user_id,
+                   COUNT(*)::bigint AS trace_count,
+                   COUNT(*) FILTER (WHERE has_error)::bigint AS error_count,
+                   COALESCE(SUM(total_input_tokens), 0)::bigint AS input_tokens,
+                   COALESCE(SUM(total_output_tokens), 0)::bigint AS output_tokens,
+                   COALESCE(SUM(total_cost), 0) AS cost,
+                   MAX(start_time) AS last_seen
+            FROM traces
+            WHERE project_id = {project} AND start_time >= {start} AND start_time < {end}
+            GROUP BY user_id
+            ORDER BY cost DESC, trace_count DESC, user_id
+            LIMIT {MaxUsers}
+            """).ToListAsync(ct);
+
+        return Results.Ok(rows.Select(r => new UserUsage(
+            r.UserId, r.TraceCount, r.ErrorCount, r.InputTokens, r.OutputTokens, r.Cost, r.LastSeen)).ToList());
     }
 
     private static async Task<IResult> GetTopTracesAsync(
@@ -275,6 +317,23 @@ internal static class MetricsQueryEndpoints
         public decimal Cost { get; init; }
     }
 
+    private sealed class UserRow
+    {
+        public string? UserId { get; init; }
+
+        public long TraceCount { get; init; }
+
+        public long ErrorCount { get; init; }
+
+        public long InputTokens { get; init; }
+
+        public long OutputTokens { get; init; }
+
+        public decimal Cost { get; init; }
+
+        public DateTime LastSeen { get; init; }
+    }
+
     private sealed class ModelRow
     {
         public string? Model { get; init; }
@@ -326,3 +385,12 @@ internal sealed record ModelUsage(
     decimal Cost,
     double? AvgLatencyMs,
     double? P95LatencyMs);
+
+internal sealed record UserUsage(
+    string? UserId,
+    long TraceCount,
+    long ErrorTraceCount,
+    long InputTokens,
+    long OutputTokens,
+    decimal Cost,
+    DateTime LastSeen);

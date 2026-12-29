@@ -34,10 +34,10 @@ public sealed class MetricsTests(PostgresFixture postgres) : IAsyncLifetime
         (_projectId, _otherProjectId) = (project.Id, other.Id);
 
         // Four traces: durations 1000/2000/3000/4000 ms (avg 2500, p95 3850), one failed.
-        var trace1 = await AddTraceAsync(Day1, durationMs: 1000, input: 10, output: 1, cost: 0.1m);
-        await AddTraceAsync(Day1.AddHours(1), durationMs: 2000, input: 20, output: 2, cost: 0.2m, hasError: true);
+        var trace1 = await AddTraceAsync(Day1, durationMs: 1000, input: 10, output: 1, cost: 0.1m, userId: "alice");
+        await AddTraceAsync(Day1.AddHours(1), durationMs: 2000, input: 20, output: 2, cost: 0.2m, hasError: true, userId: "alice");
         var trace3 = await AddTraceAsync(Day2, durationMs: 3000, input: 30, output: 3, cost: 0.3m);
-        await AddTraceAsync(Day2.AddHours(1), durationMs: 4000, input: 40, output: 4, cost: 0.4m);
+        await AddTraceAsync(Day2.AddHours(1), durationMs: 4000, input: 40, output: 4, cost: 0.4m, userId: "bob");
         var foreign = await AddTraceAsync(Day1, durationMs: 9999, input: 999, output: 999, cost: 9m, projectId: _otherProjectId);
 
         // Generations: mini x3 (one failed), 4o x1. A span and a foreign generation must be ignored.
@@ -160,6 +160,33 @@ public sealed class MetricsTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Users_are_grouped_by_user_id_most_expensive_first_and_traces_without_user_form_one_group()
+    {
+        var users = await GetAsync<List<UserUsage>>("users");
+
+        // bob 0.4; alice and the traces without a user both 0.3, alice has more traces.
+        Assert.Equal(["bob", "alice", null], users.Select(u => u.UserId));
+
+        var alice = users[1];
+        Assert.Equal(2, alice.TraceCount);
+        Assert.Equal(1, alice.ErrorTraceCount);
+        Assert.Equal(30, alice.InputTokens);
+        Assert.Equal(3, alice.OutputTokens);
+        Assert.Equal(0.3m, alice.Cost);
+        Assert.Equal(Day1.AddHours(1), alice.LastSeen);
+        Assert.Equal(0.3m, users[2].Cost);
+    }
+
+    [Fact]
+    public async Task Users_respect_the_time_range_and_ignore_other_projects()
+    {
+        var users = await GetAsync<List<UserUsage>>("users", "from=2026-12-02T00:00:00Z");
+
+        Assert.Equal(["bob", null], users.Select(u => u.UserId));
+        Assert.Equal(2, users.Sum(u => u.TraceCount));
+    }
+
+    [Fact]
     public async Task Top_traces_limit_out_of_range_returns_400()
     {
         using var response = await _client!.GetAsync(
@@ -173,6 +200,7 @@ public sealed class MetricsTests(PostgresFixture postgres) : IAsyncLifetime
     [InlineData("timeseries")]
     [InlineData("models")]
     [InlineData("top-traces")]
+    [InlineData("users")]
     public async Task Invalid_range_returns_400_and_missing_project_returns_400(string endpoint)
     {
         using var reversed = await _client!.GetAsync(
@@ -201,11 +229,12 @@ public sealed class MetricsTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     private async Task<Guid> AddTraceAsync(
-        DateTime start, long durationMs, long input, long output, decimal cost, bool hasError = false, Guid? projectId = null)
+        DateTime start, long durationMs, long input, long output, decimal cost, bool hasError = false, Guid? projectId = null, string? userId = null)
     {
         await using var db = PostgresFixture.CreateContext(_connectionString);
         var trace = new Trace
         {
+            UserId = userId,
             Id = Guid.CreateVersion7(),
             ProjectId = projectId ?? _projectId,
             StartTime = start,
