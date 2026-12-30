@@ -1,0 +1,65 @@
+name: Release SDK
+
+# A tag such as v0.1.0 publishes LlmObservability.Sdk 0.1.0 to nuget.org. The version comes from the tag only.
+# A manual run is a rehearsal: it builds, tests and packs, but publishes nothing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  nuget:
+    name: Pack & publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # A published version can never be replaced or deleted, so a malformed tag stops here.
+      - name: Read the version from the tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="0.0.0-rehearsal.$GITHUB_RUN_NUMBER"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::'$version' is not a version like 1.2.3 or 1.2.3-beta.1"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Test
+        run: dotnet test --solution LlmObservability.slnx -c Release
+
+      - name: Pack
+        run: dotnet pack sdk/dotnet/src/LlmObservability.Sdk -c Release -p:Version="$VERSION" -o artifacts
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nuget-package
+          path: artifacts/
+          if-no-files-found: error
+
+      # Also uploads the symbols (.snupkg) that lie next to the package.
+      - name: Publish to nuget.org
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          if [ -z "$NUGET_API_KEY" ]; then
+            echo "::error::Add the repository secret NUGET_API_KEY first."
+            exit 1
+          fi
+          dotnet nuget push "artifacts/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"

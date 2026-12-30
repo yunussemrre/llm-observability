@@ -72,7 +72,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: on a clean machine `docker compose up` → dashboard at http://localhost:3000. Migrations run automatically.
 - [ ] **#28 `ci: full pipeline (dotnet + web)`**: jobs done, including a Docker job that builds the images and signs in through the compose stack. Open: make the checks required on `main` (GitHub setting).
   AC: required checks on PRs (build, test, lint, typecheck).
-- [ ] **#29 `ci(sdk): NuGet publish on tag`**
+- [ ] **#29 `ci(sdk): NuGet publish on tag`**: `.github/workflows/release.yml` tests, packs and publishes on a `v*` tag; a manual run is a rehearsal without publishing. Open: final package name, nuget.org account, repo secret `NUGET_API_KEY`.
   AC: pushing a `v*` tag publishes the package + symbols. The API key is stored in repo secrets.
 - [ ] **#30 `docs: README quickstart, architecture diagram, demo GIF`**: written (`docs/images/demo.gif`). Open: one person follows the quickstart from zero. The first image build alone took 7 minutes on a slow connection.
   AC: a new user goes from zero to seeing a trace in 5 minutes by following the README.
