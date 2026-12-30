@@ -58,7 +58,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: renders nested observations and error observations correctly.
 
 ## H4: Cost + Overview
-- [x] **#23 `feat(server): ModelPrice seed and cost calculation`**: pattern match (most specific wins), `ValidFrom`, client-sent cost as an override. Done: `Pricing/CostCalculator`, 9 seeded prices (OpenAI, Claude; verify before release), cost filled in `IngestionWriter`, optional `cost` on the wire, price columns renamed to `..._per_1m`.
+- [x] **#23 `feat(server): ModelPrice seed and cost calculation`**: pattern match (most specific wins), `ValidFrom`, client-sent cost as an override. Done: `Pricing/CostCalculator`, seeded prices for 46 OpenAI and Claude models (checked against the official pages on 2026-12-30), cost filled in `IngestionWriter`, optional `cost` on the wire, price columns renamed to `..._per_1m`.
   AC: unit tests for matching, date validity and the override.
 - [x] **#24 `feat(server): metrics overview, timeseries and models endpoints`**: totals, error rate, avg/p95 latency (`percentile_cont`), daily series grouped by model. Done: `GET /api/v1/metrics/overview|timeseries|models` (`projectId` required, `from`/`to` default to the last 30 days, UTC days, generations only for the model views).
   AC: tests against known seeded data.
@@ -70,7 +70,7 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
 ## H5: Release
 - [x] **#27 `chore(deploy): Dockerfiles for server and web + full compose`**: multi-stage Alpine images, non-root, health checks; web starts after a healthy server. Data Protection keys live in PostgreSQL (ADR 0011), a clean install gets a "Default" project (ADR 0010 update). PostgreSQL is published on 127.0.0.1 only.
   AC: on a clean machine `docker compose up` → dashboard at http://localhost:3000. Migrations run automatically.
-- [ ] **#28 `ci: full pipeline (dotnet + web)`**: jobs done, including a Docker job that builds the images and signs in through the compose stack. Open: make the checks required on `main` (GitHub setting).
+- [x] **#28 `ci: full pipeline (dotnet + web)`**: three jobs, including one that builds the Docker images and signs in through the compose stack. All three are required on `main`; the repository admin can still push directly.
   AC: required checks on PRs (build, test, lint, typecheck).
 - [ ] **#29 `ci(sdk): NuGet publish on tag`**: `.github/workflows/release.yml` tests, packs and publishes on a `v*` tag; a manual run is a rehearsal without publishing. Open: final package name, nuget.org account, repo secret `NUGET_API_KEY`.
   AC: pushing a `v*` tag publishes the package + symbols. The API key is stored in repo secrets.
@@ -80,6 +80,8 @@ Source: [PROJECT_BRIEF.md](../PROJECT_BRIEF.md) §10–11. Decisions: [decisions
   AC: every item of the brief's Definition of Done is checked. GitHub release + NuGet 0.1.0.
 
 ## Later (noted, out of current scope)
+- Exact costs: record cached input tokens in the SDK and support price tiers for long prompts (GPT above 272K input tokens, Claude Haiku 5.5 above 100K). Today cached calls are overestimated and very long ones underestimated.
+- Edit model prices in the dashboard (Phase 2 of the brief). Until then new models need a seed migration.
 - Models endpoint (distinct models of a project) so the trace list can offer a model dropdown instead of a free-text exact match.
 - Move the web app to TypeScript 7 and ESLint 10 once `typescript-eslint`, `eslint-config-next` and its plugins (`eslint-plugin-react`, `eslint-plugin-import`) list them in `peerDependencies`.
 - Trace search inside observation input/output (needs a jsonb/full-text index; today `search` covers name, user id and session id only).

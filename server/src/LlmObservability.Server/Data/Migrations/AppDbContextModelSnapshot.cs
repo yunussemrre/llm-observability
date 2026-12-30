@@ -122,7 +122,16 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000001"),
                             Currency = "USD",
                             InputPricePer1M = 0.15m,
-                            ModelPattern = "gpt-4o-mini*",
+                            ModelPattern = "gpt-4o-mini",
+                            OutputPricePer1M = 0.60m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001001"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.15m,
+                            ModelPattern = "gpt-4o-mini-20*",
                             OutputPricePer1M = 0.60m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -131,7 +140,16 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000002"),
                             Currency = "USD",
                             InputPricePer1M = 2.50m,
-                            ModelPattern = "gpt-4o*",
+                            ModelPattern = "gpt-4o",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001002"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.50m,
+                            ModelPattern = "gpt-4o-20*",
                             OutputPricePer1M = 10.00m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -140,7 +158,16 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000003"),
                             Currency = "USD",
                             InputPricePer1M = 0.10m,
-                            ModelPattern = "gpt-4.1-nano*",
+                            ModelPattern = "gpt-4.1-nano",
+                            OutputPricePer1M = 0.40m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001003"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.10m,
+                            ModelPattern = "gpt-4.1-nano-20*",
                             OutputPricePer1M = 0.40m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -149,7 +176,16 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000004"),
                             Currency = "USD",
                             InputPricePer1M = 0.40m,
-                            ModelPattern = "gpt-4.1-mini*",
+                            ModelPattern = "gpt-4.1-mini",
+                            OutputPricePer1M = 1.60m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001004"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.40m,
+                            ModelPattern = "gpt-4.1-mini-20*",
                             OutputPricePer1M = 1.60m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -158,7 +194,16 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000005"),
                             Currency = "USD",
                             InputPricePer1M = 2.00m,
-                            ModelPattern = "gpt-4.1*",
+                            ModelPattern = "gpt-4.1",
+                            OutputPricePer1M = 8.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001005"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-4.1-20*",
                             OutputPricePer1M = 8.00m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -167,7 +212,16 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000006"),
                             Currency = "USD",
                             InputPricePer1M = 1.10m,
-                            ModelPattern = "o4-mini*",
+                            ModelPattern = "o4-mini",
+                            OutputPricePer1M = 4.40m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001006"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.10m,
+                            ModelPattern = "o4-mini-20*",
                             OutputPricePer1M = 4.40m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -176,7 +230,16 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000007"),
                             Currency = "USD",
                             InputPricePer1M = 3.00m,
-                            ModelPattern = "claude-sonnet-4*",
+                            ModelPattern = "claude-sonnet-4",
+                            OutputPricePer1M = 15.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001007"),
+                            Currency = "USD",
+                            InputPricePer1M = 3.00m,
+                            ModelPattern = "claude-sonnet-4-20*",
                             OutputPricePer1M = 15.00m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -185,7 +248,16 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000008"),
                             Currency = "USD",
                             InputPricePer1M = 1.00m,
-                            ModelPattern = "claude-haiku-4-5*",
+                            ModelPattern = "claude-haiku-4-5",
+                            OutputPricePer1M = 5.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001008"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.00m,
+                            ModelPattern = "claude-haiku-4-5-20*",
                             OutputPricePer1M = 5.00m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         },
@@ -194,8 +266,683 @@ namespace LlmObservability.Server.Data.Migrations
                             Id = new Guid("00000000-0000-0000-0000-000000000009"),
                             Currency = "USD",
                             InputPricePer1M = 5.00m,
-                            ModelPattern = "claude-opus-4-5*",
+                            ModelPattern = "claude-opus-4-5",
                             OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001009"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-4-5-20*",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000010"),
+                            Currency = "USD",
+                            InputPricePer1M = 8.00m,
+                            ModelPattern = "gpt-6.3-astra",
+                            OutputPricePer1M = 40.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001010"),
+                            Currency = "USD",
+                            InputPricePer1M = 8.00m,
+                            ModelPattern = "gpt-6.3-astra-20*",
+                            OutputPricePer1M = 40.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000011"),
+                            Currency = "USD",
+                            InputPricePer1M = 8.00m,
+                            ModelPattern = "gpt-6.2-astra",
+                            OutputPricePer1M = 40.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001011"),
+                            Currency = "USD",
+                            InputPricePer1M = 8.00m,
+                            ModelPattern = "gpt-6.2-astra-20*",
+                            OutputPricePer1M = 40.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000012"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-6.2-sol",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001012"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-6.2-sol-20*",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000013"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-6.1-sol",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001013"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-6.1-sol-20*",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000014"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.00m,
+                            ModelPattern = "gpt-6.1-terra",
+                            OutputPricePer1M = 5.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001014"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.00m,
+                            ModelPattern = "gpt-6.1-terra-20*",
+                            OutputPricePer1M = 5.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000015"),
+                            Currency = "USD",
+                            InputPricePer1M = 10.00m,
+                            ModelPattern = "gpt-6-astra",
+                            OutputPricePer1M = 50.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001015"),
+                            Currency = "USD",
+                            InputPricePer1M = 10.00m,
+                            ModelPattern = "gpt-6-astra-20*",
+                            OutputPricePer1M = 50.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000016"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-6-sol",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001016"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-6-sol-20*",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000017"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.10m,
+                            ModelPattern = "gpt-6-luna",
+                            OutputPricePer1M = 0.50m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001017"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.10m,
+                            ModelPattern = "gpt-6-luna-20*",
+                            OutputPricePer1M = 0.50m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000018"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "gpt-5.6-sol",
+                            OutputPricePer1M = 30.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001018"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "gpt-5.6-sol-20*",
+                            OutputPricePer1M = 30.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000019"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-5.6-terra",
+                            OutputPricePer1M = 12.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001019"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "gpt-5.6-terra-20*",
+                            OutputPricePer1M = 12.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000020"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.20m,
+                            ModelPattern = "gpt-5.6-luna",
+                            OutputPricePer1M = 1.20m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001020"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.20m,
+                            ModelPattern = "gpt-5.6-luna-20*",
+                            OutputPricePer1M = 1.20m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000021"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "gpt-5.5",
+                            OutputPricePer1M = 30.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001021"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "gpt-5.5-20*",
+                            OutputPricePer1M = 30.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000022"),
+                            Currency = "USD",
+                            InputPricePer1M = 30.00m,
+                            ModelPattern = "gpt-5.5-pro",
+                            OutputPricePer1M = 180.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001022"),
+                            Currency = "USD",
+                            InputPricePer1M = 30.00m,
+                            ModelPattern = "gpt-5.5-pro-20*",
+                            OutputPricePer1M = 180.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000023"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.50m,
+                            ModelPattern = "gpt-5.4",
+                            OutputPricePer1M = 15.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001023"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.50m,
+                            ModelPattern = "gpt-5.4-20*",
+                            OutputPricePer1M = 15.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000024"),
+                            Currency = "USD",
+                            InputPricePer1M = 30.00m,
+                            ModelPattern = "gpt-5.4-pro",
+                            OutputPricePer1M = 180.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001024"),
+                            Currency = "USD",
+                            InputPricePer1M = 30.00m,
+                            ModelPattern = "gpt-5.4-pro-20*",
+                            OutputPricePer1M = 180.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000025"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.75m,
+                            ModelPattern = "gpt-5.4-mini",
+                            OutputPricePer1M = 4.50m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001025"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.75m,
+                            ModelPattern = "gpt-5.4-mini-20*",
+                            OutputPricePer1M = 4.50m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000026"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.20m,
+                            ModelPattern = "gpt-5.4-nano",
+                            OutputPricePer1M = 1.25m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001026"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.20m,
+                            ModelPattern = "gpt-5.4-nano-20*",
+                            OutputPricePer1M = 1.25m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000027"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.75m,
+                            ModelPattern = "gpt-5.2",
+                            OutputPricePer1M = 14.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001027"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.75m,
+                            ModelPattern = "gpt-5.2-20*",
+                            OutputPricePer1M = 14.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000028"),
+                            Currency = "USD",
+                            InputPricePer1M = 21.00m,
+                            ModelPattern = "gpt-5.2-pro",
+                            OutputPricePer1M = 168.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001028"),
+                            Currency = "USD",
+                            InputPricePer1M = 21.00m,
+                            ModelPattern = "gpt-5.2-pro-20*",
+                            OutputPricePer1M = 168.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000029"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.25m,
+                            ModelPattern = "gpt-5.1",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001029"),
+                            Currency = "USD",
+                            InputPricePer1M = 1.25m,
+                            ModelPattern = "gpt-5.1-20*",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000030"),
+                            Currency = "USD",
+                            InputPricePer1M = 8.00m,
+                            ModelPattern = "claude-fable-5-2",
+                            OutputPricePer1M = 40.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001030"),
+                            Currency = "USD",
+                            InputPricePer1M = 8.00m,
+                            ModelPattern = "claude-fable-5-2-20*",
+                            OutputPricePer1M = 40.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000031"),
+                            Currency = "USD",
+                            InputPricePer1M = 10.00m,
+                            ModelPattern = "claude-fable-5-1",
+                            OutputPricePer1M = 50.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001031"),
+                            Currency = "USD",
+                            InputPricePer1M = 10.00m,
+                            ModelPattern = "claude-fable-5-1-20*",
+                            OutputPricePer1M = 50.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000032"),
+                            Currency = "USD",
+                            InputPricePer1M = 10.00m,
+                            ModelPattern = "claude-fable-5",
+                            OutputPricePer1M = 50.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001032"),
+                            Currency = "USD",
+                            InputPricePer1M = 10.00m,
+                            ModelPattern = "claude-fable-5-20*",
+                            OutputPricePer1M = 50.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000033"),
+                            Currency = "USD",
+                            InputPricePer1M = 4.00m,
+                            ModelPattern = "claude-opus-5-6",
+                            OutputPricePer1M = 20.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001033"),
+                            Currency = "USD",
+                            InputPricePer1M = 4.00m,
+                            ModelPattern = "claude-opus-5-6-20*",
+                            OutputPricePer1M = 20.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000034"),
+                            Currency = "USD",
+                            InputPricePer1M = 4.00m,
+                            ModelPattern = "claude-opus-5-5",
+                            OutputPricePer1M = 20.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001034"),
+                            Currency = "USD",
+                            InputPricePer1M = 4.00m,
+                            ModelPattern = "claude-opus-5-5-20*",
+                            OutputPricePer1M = 20.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000035"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-5",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001035"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-5-20*",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000036"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-4-8",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001036"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-4-8-20*",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000037"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-4-7",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001037"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-4-7-20*",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000038"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-4-6",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001038"),
+                            Currency = "USD",
+                            InputPricePer1M = 5.00m,
+                            ModelPattern = "claude-opus-4-6-20*",
+                            OutputPricePer1M = 25.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000039"),
+                            Currency = "USD",
+                            InputPricePer1M = 15.00m,
+                            ModelPattern = "claude-opus-4-1",
+                            OutputPricePer1M = 75.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001039"),
+                            Currency = "USD",
+                            InputPricePer1M = 15.00m,
+                            ModelPattern = "claude-opus-4-1-20*",
+                            OutputPricePer1M = 75.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000040"),
+                            Currency = "USD",
+                            InputPricePer1M = 15.00m,
+                            ModelPattern = "claude-opus-4",
+                            OutputPricePer1M = 75.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001040"),
+                            Currency = "USD",
+                            InputPricePer1M = 15.00m,
+                            ModelPattern = "claude-opus-4-20*",
+                            OutputPricePer1M = 75.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000041"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "claude-sonnet-5-6",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001041"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "claude-sonnet-5-6-20*",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000042"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "claude-sonnet-5-5",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001042"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "claude-sonnet-5-5-20*",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000043"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "claude-sonnet-5",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001043"),
+                            Currency = "USD",
+                            InputPricePer1M = 2.00m,
+                            ModelPattern = "claude-sonnet-5-20*",
+                            OutputPricePer1M = 10.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000044"),
+                            Currency = "USD",
+                            InputPricePer1M = 3.00m,
+                            ModelPattern = "claude-sonnet-4-6",
+                            OutputPricePer1M = 15.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001044"),
+                            Currency = "USD",
+                            InputPricePer1M = 3.00m,
+                            ModelPattern = "claude-sonnet-4-6-20*",
+                            OutputPricePer1M = 15.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000045"),
+                            Currency = "USD",
+                            InputPricePer1M = 3.00m,
+                            ModelPattern = "claude-sonnet-4-5",
+                            OutputPricePer1M = 15.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001045"),
+                            Currency = "USD",
+                            InputPricePer1M = 3.00m,
+                            ModelPattern = "claude-sonnet-4-5-20*",
+                            OutputPricePer1M = 15.00m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000000046"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.10m,
+                            ModelPattern = "claude-haiku-5-5",
+                            OutputPricePer1M = 0.50m,
+                            ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = new Guid("00000000-0000-0000-0000-000000001046"),
+                            Currency = "USD",
+                            InputPricePer1M = 0.10m,
+                            ModelPattern = "claude-haiku-5-5-20*",
+                            OutputPricePer1M = 0.50m,
                             ValidFrom = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });

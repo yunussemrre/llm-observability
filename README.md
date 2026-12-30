@@ -11,7 +11,7 @@ Add one line to your `IChatClient` pipeline and see every model call in a dashbo
 LLM features are a black box: which prompt produced which answer, how much it cost, why it was slow. Tools like Langfuse and Helicone exist, but they focus on Python and JS. This project aims to be a first-class, easy-to-host option for the .NET ecosystem (`Microsoft.Extensions.AI`, later Semantic Kernel).
 
 - **Traces:** group the calls of one request, with a timeline of nested steps, inputs, outputs and errors.
-- **Cost and usage:** per day, model and user.
+- **Cost and usage:** per day, model and user. Costs are estimates from list prices: cached input, batch discounts and surcharges for very long prompts are not included. Models without a known price show no cost.
 - **Safe for your app:** calls are sent in the background, and SDK problems never reach your code.
 - **Your data stays with you:** one PostgreSQL database on your own machine. Prompts and responses can be left out (`CaptureContent = false`).
 
