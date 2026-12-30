@@ -16,7 +16,7 @@ public static class LlmObservabilityChatClientBuilderExtensions
     /// </summary>
     /// <example>
     /// <code>
-    /// builder.Services.AddChatClient(sp => openAiClient.GetChatClient("gpt-4o-mini").AsIChatClient())
+    /// builder.Services.AddChatClient(sp => openAiClient.GetChatClient("gpt-6-luna").AsIChatClient())
     ///     .UseLlmObservability();
     /// </code>
     /// </example>

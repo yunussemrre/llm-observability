@@ -11,7 +11,7 @@ using OpenAI;
 // Works with OpenAI and with Ollama (OpenAI-compatible API). Settings come from user-secrets, see CLAUDE.md.
 //   OpenAI:ApiKey    required for OpenAI, not needed for Ollama
 //   OpenAI:Endpoint  empty = real OpenAI, "http://localhost:11434/v1" = Ollama
-//   OpenAI:Model     default gpt-4o-mini (OpenAI); set it for Ollama, e.g. llama3.2
+//   OpenAI:Model     default gpt-6-luna (OpenAI); set it for Ollama, e.g. llama3.2
 
 var builder = Host.CreateApplicationBuilder(args);
 var configuration = builder.Configuration;
@@ -24,7 +24,7 @@ configuration.AddUserSecrets(typeof(Program).Assembly, optional: true);
 
 var endpoint = configuration["OpenAI:Endpoint"];
 var apiKey = configuration["OpenAI:ApiKey"];
-var model = configuration["OpenAI:Model"] is { Length: > 0 } configured ? configured : "gpt-4o-mini";
+var model = configuration["OpenAI:Model"] is { Length: > 0 } configured ? configured : "gpt-6-luna";
 
 if (string.IsNullOrWhiteSpace(endpoint) && string.IsNullOrWhiteSpace(apiKey))
 {

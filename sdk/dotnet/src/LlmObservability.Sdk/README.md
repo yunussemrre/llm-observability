@@ -33,7 +33,7 @@ Options are validated when the app starts: a missing or invalid `Endpoint`/`ApiK
 ## Record your chat client
 
 ```csharp
-builder.Services.AddChatClient(sp => openAiClient.GetChatClient("gpt-4o-mini").AsIChatClient())
+builder.Services.AddChatClient(sp => openAiClient.GetChatClient("gpt-6-luna").AsIChatClient())
     .UseLlmObservability();
 ```
 

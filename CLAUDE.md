@@ -67,7 +67,7 @@ S=samples/LlmObservability.Samples.Console
 dotnet user-secrets set "LlmObservability:Endpoint" "http://localhost:5080" --project $S
 # The dev server (Development env, empty DB) creates a "Default" project and prints its API key ONCE on first start (ADR 0010).
 dotnet user-secrets set "LlmObservability:ApiKey" "<key printed by the server>" --project $S
-# a) OpenAI: Endpoint stays empty, model defaults to gpt-4o-mini
+# a) OpenAI: Endpoint stays empty, model defaults to gpt-6-luna
 dotnet user-secrets set "OpenAI:ApiKey" "<openai key>" --project $S
 # b) Ollama (OpenAI-compatible API): no key needed, set the endpoint and a pulled model
 dotnet user-secrets set "OpenAI:Endpoint" "http://localhost:11434/v1" --project $S
